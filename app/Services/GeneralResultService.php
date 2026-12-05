@@ -26,29 +26,26 @@ class GeneralResultService
         }
 
         $assessmentType = (int) $scoreSetting->scoreOption->assessment_type;
-        $assessmentTypes = $this->getAssessmentTypes($assessmentType);
-        $assessmentResults = $this->collectAssessmentResults(
-            $user,
-            $params,
-            $assessmentTypes,
-        );
-        $subjectClass = $this->resolveResultClass(
-            $params["class"],
-            $assessmentResults,
-        );
 
-        $data = array_merge([
+        $data = [
             "students" => $this->getStudentsByClass(
                 $user,
                 $params["class"],
                 $params["session"] ?? null,
                 $params["term"] ?? null,
             ),
-            "subjects" => $this->getSubjects(
+            "subjects" => $this->getSubjects($user, $params),
+        ];
+
+        $assessmentTypes = $this->getAssessmentTypes($assessmentType);
+
+        foreach ($assessmentTypes as $resultType) {
+            $data[$resultType] = $this->getAssessmentResultsForRequest(
                 $user,
-                array_merge($params, ["class" => $subjectClass]),
-            ),
-        ], $assessmentResults);
+                $params,
+                $resultType,
+            );
+        }
 
         if ($notice = $this->resultClassNotice($user, $params, $assessmentTypes)) {
             $data["result_class_notice"] = $notice;
@@ -104,32 +101,28 @@ class GeneralResultService
             $endTermResults = $endTermQuery->get();
         }
 
-        $assessmentTypes = $this->getAssessmentTypes($assessmentType);
-        $assessmentResults = $this->collectAssessmentResults(
-            $user,
-            $params,
-            $assessmentTypes,
-        );
-        $subjectClass = $this->resolveResultClass(
-            $params["class"],
-            array_merge(["endterm" => $endTermResults], $assessmentResults),
-        );
-
-        $data = array_merge([
+        $data = [
             "students" => $this->getStudentsByClass(
                 $user,
                 $params["class"],
                 $params["session"] ?? null,
                 $params["term"] ?? null,
             ),
-            "subjects" => $this->getSubjects(
-                $user,
-                array_merge($params, ["class" => $subjectClass]),
-            ),
+            "subjects" => $this->getSubjects($user, $params),
             "grading" => $this->getGrading($user),
             "extra_curricular" => $this->getExtraCurricular($user),
             "results" => ResultResource::collection($endTermResults),
-        ], $assessmentResults);
+        ];
+
+        $assessmentTypes = $this->getAssessmentTypes($assessmentType);
+
+        foreach ($assessmentTypes as $resultType) {
+            $data[$resultType] = $this->getAssessmentResultsForRequest(
+                $user,
+                $params,
+                $resultType,
+            );
+        }
 
         if ($notice = $this->resultClassNotice(
             $user,
@@ -141,44 +134,6 @@ class GeneralResultService
         }
 
         return $this->success($data, "Retrieved successfully");
-    }
-
-    /**
-     * Load every assessment result type configured for the school.
-     */
-    private function collectAssessmentResults($user, array $params, array $assessmentTypes): array
-    {
-        $results = [];
-
-        foreach ($assessmentTypes as $resultType) {
-            $results[$resultType] = $this->getAssessmentResultsForRequest(
-                $user,
-                $params,
-                $resultType,
-            );
-        }
-
-        return $results;
-    }
-
-    /**
-     * Resolve the class whose subjects should be returned. When results fall
-     * back to a prior class, return that class so the subject list matches the
-     * result rows that are actually being shown.
-     */
-    private function resolveResultClass(string $requestedClass, array $resultGroups): string
-    {
-        foreach ($resultGroups as $results) {
-            $firstResult = $results->first();
-
-            if ($firstResult && !empty($firstResult->class_name)) {
-                return classNameLookupKey($firstResult->class_name) === classNameLookupKey($requestedClass)
-                    ? $requestedClass
-                    : $firstResult->class_name;
-            }
-        }
-
-        return $requestedClass;
     }
 
     /**
