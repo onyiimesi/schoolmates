@@ -67,20 +67,10 @@ class ResultResource extends JsonResource
             "times_absent" => (string) $this->times_absent,
             "number_in_class" => $classStats["class_count"],
             "class_total" => $classStats["class_total_score"],
-            "results" =>
-                $this->studentScores
-                        ?->filter(fn($s) => $s->score != 0)
-                    ->map(
-                        fn($s) => [
-                            "subject" => $s->subject,
-                            "score" => $s->score,
-                            "subject_average" =>
-                                $subjectAverages[$s->subject] ?? null,
-                            "subject_position" =>
-                                $subjectPositions[$s->subject] ?? null,
-                        ],
-                    )
-                    ->values() ?? [],
+            "results" => $this->subjectResults(
+                $subjectAverages,
+                $subjectPositions,
+            ),
             "total_subjects" => $gpaData["total_subjects"],
             "total_score" => $gpaData["total_score"],
             "student_average" => $gpaData["student_average"],
@@ -89,6 +79,71 @@ class ResultResource extends JsonResource
             "gpa" => $gpaData["gpa"],
             "position" => $classStats["position"],
         ];
+    }
+
+    /**
+     * Keep the score rows aligned with the subjects offered by the class so
+     * report cards do not drop newly assigned subjects. Subjects without a
+     * saved score are returned with a zero score.
+     */
+    private function subjectResults(
+        array $subjectAverages,
+        array $subjectPositions,
+    ) {
+        $scores = $this->studentScores ?? collect();
+        $classSubjects = $this->presenter->getClassSubjects($this->resource);
+
+        if (empty($classSubjects)) {
+            return $scores
+                ->filter(fn($s) => $s->score != 0)
+                ->map(
+                    fn($s) => [
+                        "subject" => $s->subject,
+                        "score" => $s->score,
+                        "subject_average" => $subjectAverages[$s->subject] ?? null,
+                        "subject_position" => $subjectPositions[$s->subject] ?? null,
+                    ],
+                )
+                ->values();
+        }
+
+        $scoresBySubject = $scores->keyBy(
+            fn($s) => $this->subjectLookupKey($s->subject),
+        );
+
+        return collect($classSubjects)
+            ->map(function (string $subject) use (
+                $scoresBySubject,
+                $subjectAverages,
+                $subjectPositions,
+            ) {
+                $score = $scoresBySubject->get(
+                    $this->subjectLookupKey($subject),
+                );
+                $storedSubject = $score?->subject;
+
+                return [
+                    "subject" => $subject,
+                    "score" =>
+                        $score?->score === null || $score?->score === ""
+                            ? "0"
+                            : (string) $score?->score,
+                    "subject_average" => $storedSubject
+                        ? $subjectAverages[$storedSubject] ?? null
+                        : null,
+                    "subject_position" => $storedSubject
+                        ? $subjectPositions[$storedSubject] ?? null
+                        : null,
+                ];
+            })
+            ->values();
+    }
+
+    private function subjectLookupKey(?string $subject): string
+    {
+        return strtoupper(
+            preg_replace("/\s+/", " ", trim((string) $subject)),
+        );
     }
 
     private function remarks(): array

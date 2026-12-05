@@ -13,6 +13,12 @@ use App\Models\Staff;
 
 class ResultPresenter
 {
+    /**
+     * Cache class subject lists for the duration of the request. Report cards
+     * render many results from the same class, so this avoids repeated reads.
+     */
+    private static array $classSubjectCache = [];
+
     public function getGpa(Result $result): array
     {
         $studentResults = Result::with([
@@ -49,6 +55,41 @@ class ResultPresenter
                 $totalSubjects > 0 ? round($totalScore / $totalSubjects, 2) : 0,
             "gpa" => $gpa,
         ];
+    }
+
+    /**
+     * Subjects assigned to the result's class for the same session.
+     *
+     * @return array<int, string>
+     */
+    public function getClassSubjects(Result $result): array
+    {
+        $key = implode("|", [
+            (string) $result->sch_id,
+            (string) $result->campus,
+            (string) normalizeClassName($result->class_name),
+            (string) $result->session,
+        ]);
+
+        if (array_key_exists($key, self::$classSubjectCache)) {
+            return self::$classSubjectCache[$key];
+        }
+
+        $class = ClassModel::where("sch_id", $result->sch_id)
+            ->where("campus", $result->campus)
+            ->whereClass("class_name", $result->class_name)
+            ->first();
+
+        $subjects = $class
+            ? $class->subjects()
+                ->where("session", $result->session)
+                ->orderBy("id")
+                ->pluck("subject")
+                ->values()
+                ->all()
+            : [];
+
+        return self::$classSubjectCache[$key] = $subjects;
     }
 
     public function getClassStats(Result $result): array
