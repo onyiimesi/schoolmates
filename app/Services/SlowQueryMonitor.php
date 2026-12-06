@@ -6,12 +6,16 @@ use App\Models\SlowQuery;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Throwable;
 
 class SlowQueryMonitor
 {
     /** @var array<string,array> */
     private array $frames = [];
+
+    private ?bool $slowQueriesTableExists = null;
 
     public function register(): void
     {
@@ -35,6 +39,10 @@ class SlowQueryMonitor
 
         // Handle slow queries after execution
         DB::listen(function (QueryExecuted $query) {
+            if (! $this->hasSlowQueriesTable()) {
+                return;
+            }
+
             $threshold = (int) config('database.slow_query_ms', 300);
             if ($query->time <= $threshold) {
                 return;
@@ -93,6 +101,25 @@ class SlowQueryMonitor
         $packed = $conn.'|'.$normSql.'|'.sha1(serialize($bindings));
 
         return sha1($packed);
+    }
+
+    private function hasSlowQueriesTable(): bool
+    {
+        if ($this->slowQueriesTableExists !== null) {
+            return $this->slowQueriesTableExists;
+        }
+
+        // Mark the check as complete before executing it so the schema query
+        // cannot recurse into this listener during a migration/bootstrap.
+        $this->slowQueriesTableExists = false;
+
+        try {
+            $this->slowQueriesTableExists = Schema::hasTable('slow_queries');
+        } catch (Throwable) {
+            $this->slowQueriesTableExists = false;
+        }
+
+        return $this->slowQueriesTableExists;
     }
 
     private function fingerprint(QueryExecuted $query, ?array $frame): string
