@@ -89,8 +89,8 @@ class PreSchoolController extends Controller
         PreSchoolSubjectClass::where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->where('class_id', $preschool->id)->update([
-            'class' => $preschool->name,
-        ]);
+                'class' => $preschool->name,
+            ]);
 
         $preschools = new PreSchoolResource($preschool);
 
