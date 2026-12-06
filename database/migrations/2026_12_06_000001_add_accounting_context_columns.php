@@ -42,6 +42,17 @@ return new class extends Migration
         $this->addString('academic_sessions', 'sch_id');
         $this->addString('academic_sessions', 'campus');
 
+        $this->addString('campuses', 'sch_id');
+        $this->addString('campuses', 'campus_type', true);
+        $this->addBoolean('campuses', 'is_preschool');
+        $this->addString('campuses', 'status', true);
+        $this->addString('campuses', 'image', true);
+        $this->addInteger('campuses', 'created_by', true);
+
+        $this->addInteger('schools', 'plan_id', true);
+        $this->addInteger('schools', 'pricing_id', true);
+        $this->addString('schools', 'amount_per_student', true);
+
         $this->addString('vendors', 'sch_id');
         $this->addString('vendors', 'campus');
         $this->addString('vendors', 'initial_balance', true);
@@ -95,6 +106,17 @@ return new class extends Migration
             if ($index) {
                 $definition->index();
             }
+        });
+    }
+
+    private function addBoolean(string $table, string $column, bool $default = false): void
+    {
+        if (! Schema::hasTable($table) || Schema::hasColumn($table, $column)) {
+            return;
+        }
+
+        Schema::table($table, function (Blueprint $blueprint) use ($column, $default) {
+            $blueprint->boolean($column)->default($default);
         });
     }
 };

@@ -9,6 +9,7 @@ use App\Models\Schools;
 use App\Models\Staff;
 use App\Services\PlanFeatureService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -22,6 +23,15 @@ class PlanFeatureAccessTest extends TestCase
 
     private function makeSchoolWithStaff(): array
     {
+        if (! Schema::hasTable('features')
+            || ! Schema::hasTable('plans')
+            || ! Schema::hasTable('plan_feature')
+            || ! Schema::hasTable('school_feature')
+            || ! Schema::hasTable('admin_settings')
+            || ! Schema::hasColumn('schools', 'plan_id')) {
+            $this->markTestSkipped('The shared admin/school fixture schema is not available in this database.');
+        }
+
         // Use an existing seeded school that has a plan assigned.
         $school = Schools::with('plan')
             ->whereNotNull('plan_id')

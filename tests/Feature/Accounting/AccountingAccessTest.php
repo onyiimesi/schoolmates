@@ -17,6 +17,7 @@ use App\Models\Student;
 use App\Models\Subscription;
 use App\Services\Accounting\AccountingContextService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AccountingAccessTest extends TestCase
@@ -44,6 +45,16 @@ class AccountingAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        if (! Schema::hasTable('features')
+            || ! Schema::hasTable('plans')
+            || ! Schema::hasTable('plan_feature')
+            || ! Schema::hasTable('school_feature')
+            || ! Schema::hasTable('subscriptions')
+            || ! Schema::hasColumn('campuses', 'sch_id')
+            || ! Schema::hasColumn('schools', 'plan_id')) {
+            $this->markTestSkipped('The dedicated test database does not contain the shared admin/school fixture schema.');
+        }
 
         $this->school = Schools::where('sch_id', 'SCHMATE/101258')->first()
             ?? Schools::has('campuses', '>=', 2)->first();
