@@ -12,6 +12,6 @@ class PreSchoolResultExtraCurricular extends Model
     protected $fillable = [
         'pre_school_result_id',
         'name',
-        'value'
+        'value',
     ];
 }

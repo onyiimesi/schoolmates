@@ -12,7 +12,7 @@ class FlexibleCacheService extends GeneralResultService
     {
         $this->clearResultServiceCache($data);
 
-        $cacheKey = $this->buildCacheKey('first_half',$data);
+        $cacheKey = $this->buildCacheKey('first_half', $data);
 
         return Cache::flexible($cacheKey, [200, 300], fn () => parent::firstHalf($user, $data));
     }

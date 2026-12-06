@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('slow_queries')) {
+        if (! Schema::hasTable('slow_queries')) {
             Schema::create('slow_queries', function (Blueprint $table) {
                 $table->id();
                 $table->string('fingerprint', 64)->index();
@@ -29,7 +29,7 @@ return new class extends Migration
                 $table->timestamp('last_seen_at')->nullable();
                 $table->boolean('resolved')->default(false)->index();
                 $table->timestamps();
-    
+
                 $table->index('last_seen_at');
                 $table->index('avg_time');
                 $table->index('time');

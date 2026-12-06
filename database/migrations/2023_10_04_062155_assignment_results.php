@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('assignment_results')) {
+        if (! Schema::hasTable('assignment_results')) {
             Schema::create('assignment_results', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');
@@ -32,6 +32,17 @@ return new class extends Migration
                 $table->foreign('assignment_id')->references('id')->on('assignments')->onDelete('cascade');
                 $table->timestamps();
             });
+        } elseif (Schema::hasTable('assignments')) {
+            // The earlier assignment_results migration predates the assignments
+            // table. Ensure the foreign key exists on fresh installations while
+            // remaining safe for databases that already have it.
+            try {
+                Schema::table('assignment_results', function (Blueprint $table) {
+                    $table->foreign('assignment_id')->references('id')->on('assignments')->onDelete('cascade');
+                });
+            } catch (Throwable) {
+                // Foreign key already exists.
+            }
         }
     }
 

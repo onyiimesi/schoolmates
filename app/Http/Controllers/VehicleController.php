@@ -6,6 +6,7 @@ use App\Http\Requests\VehicleRequest;
 use App\Http\Resources\VehicleResource;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class VehicleController extends Controller
@@ -13,7 +14,7 @@ class VehicleController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -21,22 +22,22 @@ class VehicleController extends Controller
 
         $vehicle = VehicleResource::collection(
             Vehicle::where('sch_id', $user->sch_id)
-            ->where('sch_id', $user->sch_id)
-            ->get()
+                ->where('sch_id', $user->sch_id)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'Vehicle List',
-            'data' => $vehicle
+            'data' => $vehicle,
         ];
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(VehicleRequest $request)
     {
@@ -53,9 +54,9 @@ class VehicleController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Added Successfully',
-            "data" => $vehicle
+            'status' => 'true',
+            'message' => 'Added Successfully',
+            'data' => $vehicle,
         ];
     }
 
@@ -63,7 +64,7 @@ class VehicleController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Vehicle $vehicle)
     {
@@ -72,16 +73,15 @@ class VehicleController extends Controller
         return [
             'status' => 'true',
             'message' => '',
-            'data' => $vehicle
+            'data' => $vehicle,
         ];
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Vehicle $vehicle)
     {
@@ -90,9 +90,9 @@ class VehicleController extends Controller
         $vehi = new VehicleResource($vehicle);
 
         return [
-            "status" => 'true',
-            "message" => 'Updated Successfully',
-            "data" => $vehi
+            'status' => 'true',
+            'message' => 'Updated Successfully',
+            'data' => $vehi,
         ];
     }
 
@@ -100,7 +100,7 @@ class VehicleController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Vehicle $vehicle)
     {

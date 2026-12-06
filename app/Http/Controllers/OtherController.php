@@ -12,11 +12,11 @@ use App\Models\PreSchoolExtraCurricular;
 use App\Models\Schools;
 use App\Models\Staff;
 use App\Traits\HttpResponses;
-use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 
@@ -27,7 +27,7 @@ class OtherController extends Controller
     public function migrate(): JsonResponse
     {
         Artisan::call('migrate', [
-            '--force' => true
+            '--force' => true,
         ]);
 
         return response()->json([
@@ -40,49 +40,47 @@ class OtherController extends Controller
     {
         $user = Auth::user();
 
-        if(!$user){
+        if (! $user) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
         ExtraCurricular::create([
             'sch_id' => $user->sch_id,
             'campus' => $user->campus,
-            'name' => $request->name
+            'name' => $request->name,
         ]);
 
-        return $this->success(null, "Created Successfully", 201);
+        return $this->success(null, 'Created Successfully', 201);
 
     }
 
-    public function getextra() : JsonResponse
+    public function getextra(): JsonResponse
     {
         $user = Auth::user();
 
-        if(!$user){
+        if (! $user) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
         $extra = ExtraCurricular::where('sch_id', $user->sch_id)
-                ->where('campus', $user->campus)
-                ->get();
+            ->where('campus', $user->campus)
+            ->get();
 
         return response()->json([
             'status' => 'true',
             'message' => 'List',
-            'data' => $extra->map(function($name) {
-                return [
-                    "id" => $name->id,
-                    "name" => $name->name
-                ];
-            })->toArray()
+            'data' => $extra->map(fn ($name) => [
+                'id' => $name->id,
+                'name' => $name->name,
+            ])->toArray(),
         ]);
     }
 
-    public function delextra(Request $request) : JsonResponse
+    public function delextra(Request $request): JsonResponse
     {
         $user = Auth::user();
 
-        if(!$user){
+        if (! $user) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
@@ -92,7 +90,7 @@ class OtherController extends Controller
 
         return response()->json([
             'status' => 'true',
-            'message' => 'Deleted Successfully'
+            'message' => 'Deleted Successfully',
         ]);
     }
 
@@ -119,14 +117,14 @@ class OtherController extends Controller
     {
         $user = Auth::user();
 
-        if(!$user){
+        if (! $user) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
         PreSchoolExtraCurricular::create([
             'sch_id' => $user->sch_id,
             'campus' => $user->campus,
-            'name' => $request->name
+            'name' => $request->name,
         ]);
 
         return response()->json([
@@ -136,35 +134,33 @@ class OtherController extends Controller
 
     }
 
-    public function pregetextra() : JsonResponse
+    public function pregetextra(): JsonResponse
     {
         $user = Auth::user();
 
-        if(!$user){
+        if (! $user) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
         $extra = PreSchoolExtraCurricular::where('sch_id', $user->sch_id)
-                ->where('campus', $user->campus)
-                ->get();
+            ->where('campus', $user->campus)
+            ->get();
 
         return response()->json([
             'status' => 'true',
             'message' => 'List',
-            'data' => $extra->map(function($name) {
-                return [
-                    "id" => $name->id,
-                    "name" => $name->name
-                ];
-            })->toArray()
+            'data' => $extra->map(fn ($name) => [
+                'id' => $name->id,
+                'name' => $name->name,
+            ])->toArray(),
         ]);
     }
 
-    public function predelextra(Request $request) : JsonResponse
+    public function predelextra(Request $request): JsonResponse
     {
         $user = Auth::user();
 
-        if(!$user){
+        if (! $user) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
@@ -174,7 +170,7 @@ class OtherController extends Controller
 
         return response()->json([
             'status' => 'true',
-            'message' => 'Deleted Successfully'
+            'message' => 'Deleted Successfully',
         ]);
     }
 
@@ -182,20 +178,21 @@ class OtherController extends Controller
     {
         $user = Auth::user();
         $period = AcademicPeriod::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->first();
+            ->where('campus', $user->campus)
+            ->first();
 
         $pay = Payment::where('invoice_id', $id)
-        ->where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('term', $period->term)
-        ->where('session', $period->session)
-        ->with('invoice')
-        ->get();
+            ->where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->where('term', $period->term)
+            ->where('session', $period->session)
+            ->with('invoice')
+            ->get();
 
         $group = $pay->groupBy(['student_id']);
         $data = $group->map(function ($students, $studentId) {
             $name = $students->first();
+
             return [
                 'sch_id' => $name->sch_id,
                 'campus' => $name->campus,
@@ -204,33 +201,31 @@ class OtherController extends Controller
                 'student_id' => $studentId,
                 'class_name' => $name->invoice->class,
                 'student_fullname' => $name->student_fullname,
-                'payment' => $students->map(function ($payment) {
-                    return [
-                        'id' => $payment->id,
-                        'invoice_id' => $payment->invoice_id,
-                        'bank_name' => $payment->bank_name,
-                        'account_name' => $payment->account_name,
-                        'payment_method' => $payment->payment_method,
-                        'amount_paid' => $payment->amount_paid,
-                        'total_amount' => $payment->total_amount,
-                        'amount_due' => $payment->amount_due,
-                        'type' => $payment->type,
-                        'status' => $payment->status,
-                        'paid_at' => Carbon::parse($payment->created_at)->format('j M Y')
-                    ];
-                })->toArray()
+                'payment' => $students->map(fn ($payment) => [
+                    'id' => $payment->id,
+                    'invoice_id' => $payment->invoice_id,
+                    'bank_name' => $payment->bank_name,
+                    'account_name' => $payment->account_name,
+                    'payment_method' => $payment->payment_method,
+                    'amount_paid' => $payment->amount_paid,
+                    'total_amount' => $payment->total_amount,
+                    'amount_due' => $payment->amount_due,
+                    'type' => $payment->type,
+                    'status' => $payment->status,
+                    'paid_at' => Date::parse($payment->created_at)->format('j M Y'),
+                ])->toArray(),
             ];
         })->values()->toArray();
 
-        if($data){
+        if ($data) {
             return response()->json([
-                'status' => "true",
-                'message' => "Payment by invoice ID",
+                'status' => 'true',
+                'message' => 'Payment by invoice ID',
                 'data' => $data,
             ], 200);
         }
 
-        return $this->success([], "Payment by invoice ID", 200);
+        return $this->success([], 'Payment by invoice ID', 200);
     }
 
     public function staffByClass($class)
@@ -238,44 +233,45 @@ class OtherController extends Controller
         $user = Auth::user();
 
         $staffs = Staff::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->whereClass("class_assigned", $class)
-        ->get();
+            ->where('campus', $user->campus)
+            ->whereClass('class_assigned', $class)
+            ->get();
 
         $data = StaffsResource::collection($staffs);
 
-        return $this->success($data, "List staffs by class");
+        return $this->success($data, 'List staffs by class');
     }
 
     public function storageLink()
     {
-        if (!File::exists(public_path('storage'))) {
+        if (! File::exists(public_path('storage'))) {
             File::link(storage_path('app/public'), public_path('storage'));
+
             return $this->success(null, 'Storage link created successfully.');
-        } else {
-            return $this->error(null, 'Storage link already exists.', 404);
         }
+
+        return $this->error(null, 'Storage link already exists.', 404);
 
     }
 
     public function admissionNumberSettings(Request $request)
     {
         $request->validate([
-            'sch_id' => 'required|exists:schools,sch_id',
-            'auto_generate' => 'required|boolean',
-            'initial' => 'nullable|string|max:5',
+            'sch_id' => ['required', 'exists:schools,sch_id'],
+            'auto_generate' => ['required', 'boolean'],
+            'initial' => ['nullable', 'string', 'max:5'],
         ]);
 
-        if($request->auto_generate) {
+        if ($request->auto_generate) {
             $request->validate([
-                'initial' => 'required|string|max:5',
+                'initial' => ['required', 'string', 'max:5'],
             ]);
         }
 
         $school = Schools::where('sch_id', $request->sch_id)
             ->first();
 
-        if(! $school) {
+        if (! $school) {
             return $this->error(null, 'School not found');
         }
 
@@ -287,7 +283,7 @@ class OtherController extends Controller
             'admission_number_initial' => $initial,
         ]);
 
-        return $this->success(null, "Successful");
+        return $this->success(null, 'Successful');
     }
 
     public function getAdmissionNumberSettings($schId)
@@ -295,35 +291,35 @@ class OtherController extends Controller
         $school = Schools::select('id', 'sch_id', 'auto_generate', 'admission_number_initial')->where('sch_id', $schId)
             ->first();
 
-        if(! $school) {
+        if (! $school) {
             return $this->error(null, 'School not found');
         }
 
-        return $this->success($school, "Admission number settings");
+        return $this->success($school, 'Admission number settings');
     }
 
     public function send(Request $request)
     {
         $request->validate([
-            'to' => 'required|email',
+            'to' => ['required', 'email'],
         ]);
 
         try {
             Mail::raw('This is an email from Schoolmate.', function ($message) use ($request) {
                 $message->to($request->to)
-                        ->subject('Email sent');
+                    ->subject('Email sent');
             });
 
             return response()->json([
                 'success' => true,
-                'message' => "Test email sent successfully to {$request->to}"
+                'message' => "Test email sent successfully to {$request->to}",
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to send test email.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }

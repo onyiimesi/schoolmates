@@ -12,8 +12,8 @@ final readonly class GenerateAdmissionNumber
         $monthYear = Date::now()->format('mY');
 
         $lastNumber = AdmissionNumber::where('admission_number', 'LIKE', "$schoolInitial/$monthYear/%")
-                        ->orderBy('admission_number', 'desc')
-                        ->first();
+            ->orderBy('admission_number', 'desc')
+            ->first();
 
         $nextSequence = $lastNumber ? intval(substr($lastNumber->admission_number, -5)) + 1 : 1;
         $sequence = str_pad($nextSequence, 5, '0', STR_PAD_LEFT);

@@ -14,11 +14,11 @@ use App\Models\v2\CbtResult;
 use App\Models\v2\CbtSetting;
 use App\Traits\HttpResponses;
 use Exception;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
-class CbtService {
-
+class CbtService
+{
     use HttpResponses;
 
     public function setup($user, $request)
@@ -39,7 +39,7 @@ class CbtService {
                         'term' => $term,
                         'session' => $session,
                         'subject_id' => $subject_id,
-                        'question_type' => $question_type
+                        'question_type' => $question_type,
                     ],
                     [
                         'instruction' => $request->instruction,
@@ -49,41 +49,41 @@ class CbtService {
                 );
             });
 
-            return $this->success(null, "Successful", 200);
+            return $this->success(null, 'Successful', 200);
         } catch (\Throwable $th) {
-            throw new Exception($th);
+            throw new Exception($th, previous: $th);
         }
     }
 
     public function getSettings($user, $request)
     {
         $data = CbtSetting::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('subject_id', $request->subject_id)
-        ->where('question_type', $request->question_type)
-        ->first();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('subject_id', $request->subject_id)
+            ->where('question_type', $request->question_type)
+            ->first();
 
-        if(!$data){
-            return $this->error(null, "Not found!", 404);
+        if (! $data) {
+            return $this->error(null, 'Not found!', 404);
         }
 
         $data = new CbtSettingsResource($data);
 
-        return $this->success($data, "Successful", 200);
+        return $this->success($data, 'Successful', 200);
     }
 
     public function addCbtQuestion($user, $request)
     {
-        $classid = ClassModel::where("sch_id", $user->sch_id)
-            ->where("campus", $user->campus)
-            ->whereClass("class_name", $user->class_assigned)
+        $classid = ClassModel::where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->whereClass('class_name', $user->class_assigned)
             ->value('id');
 
         try {
-            DB::transaction(function() use($user, $classid, $request) {
+            DB::transaction(function () use ($user, $classid, $request) {
                 CbtQuestion::create([
                     'sch_id' => $user->sch_id,
                     'campus' => $user->campus,
@@ -107,50 +107,50 @@ class CbtService {
                 ]);
             });
 
-            return $this->success(null, "Successful", 201);
+            return $this->success(null, 'Successful', 201);
         } catch (\Throwable $th) {
-            throw new Exception($th);
+            throw new Exception($th, previous: $th);
         }
     }
 
     public function addBulkCbtQuestions($user, $request)
     {
-        $classid = ClassModel::where("sch_id", $user->sch_id)
-            ->where("campus", $user->campus)
-            ->whereClass("class_name", $user->class_assigned)
+        $classid = ClassModel::where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->whereClass('class_name', $user->class_assigned)
             ->value('id');
 
         if (! $classid) {
-            return $this->error(null, "Class not found", 404);
+            return $this->error(null, 'Class not found', 404);
         }
 
         try {
             $parsed = $this->parseBulkQuestions($request->questions);
 
             if (empty($parsed['questions'])) {
-                return $this->error(null, "No questions could be detected. Please check the format and try again.", 422);
+                return $this->error(null, 'No questions could be detected. Please check the format and try again.', 422);
             }
 
-            if (!empty($parsed['errors'])) {
-                return $this->error($parsed['errors'], "Some questions are incomplete. Please fix them and try again.", 422);
+            if (! empty($parsed['errors'])) {
+                return $this->error($parsed['errors'], 'Some questions are incomplete. Please fix them and try again.', 422);
             }
 
             $startNumber = CbtQuestion::where([
-                    'sch_id' => $user->sch_id,
-                    'campus' => $user->campus,
-                    'period' => $request->period,
-                    'term' => $request->term,
-                    'session' => $request->session,
-                    'class_id' => $classid,
-                    'subject_id' => $request->subject_id,
-                    'question_type' => $request->question_type,
-                ])
+                'sch_id' => $user->sch_id,
+                'campus' => $user->campus,
+                'period' => $request->period,
+                'term' => $request->term,
+                'session' => $request->session,
+                'class_id' => $classid,
+                'subject_id' => $request->subject_id,
+                'question_type' => $request->question_type,
+            ])
                 ->pluck('question_number')
                 ->map(fn ($number) => (int) $number)
                 ->max() ?? 0;
 
             $number = $startNumber + 1;
-            $now = Carbon::now();
+            $now = Date::now();
             $rows = [];
 
             foreach ($parsed['questions'] as $question) {
@@ -189,9 +189,9 @@ class CbtService {
                 'total' => count($rows),
                 'start_number' => $startNumber + 1,
                 'end_number' => $number - 1,
-            ], count($rows) . " questions added successfully", 201);
+            ], count($rows).' questions added successfully', 201);
         } catch (\Throwable $th) {
-            throw new Exception($th);
+            throw new Exception($th, previous: $th);
         }
     }
 
@@ -199,32 +199,31 @@ class CbtService {
     {
         $class = $user->designation_id == 7 ? $user->present_class : $user->class_assigned;
 
-        $classid = ClassModel::where("sch_id", $user->sch_id)
-            ->where("campus", $user->campus)
-            ->whereClass("class_name", $class)
+        $classid = ClassModel::where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->whereClass('class_name', $class)
             ->value('id');
 
-        if (!$classid) {
-            return $this->error(null, "Class not found", 404);
+        if (! $classid) {
+            return $this->error(null, 'Class not found', 404);
         }
 
         $data = CbtQuestion::where([
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'period' => $request->period,
-                'term' => $request->term,
-                'session' => $request->session,
-                'class_id' => $classid,
-                'subject_id' => $request->subject_id,
-                'question_type' => $request->question_type,
-            ])
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'period' => $request->period,
+            'term' => $request->term,
+            'session' => $request->session,
+            'class_id' => $classid,
+            'subject_id' => $request->subject_id,
+            'question_type' => $request->question_type,
+        ])
             ->get();
 
         $res = CbtQuestionResource::collection($data);
 
-        return $this->success($res, "Successful", 200);
+        return $this->success($res, 'Successful', 200);
     }
-
 
     public function updateQuestion($user, $request)
     {
@@ -237,8 +236,8 @@ class CbtService {
                     ->where('id', $item['id'])
                     ->first();
 
-                if(! $data) {
-                    return $this->error(null, "Not found", 404);
+                if (! $data) {
+                    return $this->error(null, 'Not found', 404);
                 }
 
                 $data->update([
@@ -250,30 +249,30 @@ class CbtService {
                     'answer' => $item['answer'],
                     'question_mark' => $item['question_mark'],
                     'question_number' => $item['question_number'],
-                    'status' => $item['status']
+                    'status' => $item['status'],
                 ]);
             }
 
-            return $this->success(null, "Updated Successful");
+            return $this->success(null, 'Updated Successful');
         } catch (\Throwable $th) {
-            throw new Exception($th);
+            throw new Exception($th, previous: $th);
         }
     }
 
     public function removeQuestion($user, $id)
     {
         $data = CbtQuestion::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('id', $id)
-        ->first();
+            ->where('campus', $user->campus)
+            ->where('id', $id)
+            ->first();
 
-        if(!$data){
-            return $this->error(null, "Not found", 404);
+        if (! $data) {
+            return $this->error(null, 'Not found', 404);
         }
 
         $data->delete();
 
-        return $this->success(null, "Deleted Successful");
+        return $this->success(null, 'Deleted Successful');
     }
 
     public function createCbtAnswer($user, $request)
@@ -282,7 +281,7 @@ class CbtService {
             $data = $request->json()->all();
 
             DB::transaction(function () use ($user, $data) {
-                foreach($data as $item) {
+                foreach ($data as $item) {
                     CbtAnswer::create([
                         'sch_id' => $user->sch_id,
                         'campus' => $user->campus,
@@ -295,92 +294,92 @@ class CbtService {
                         'question' => $item['question'],
                         'question_number' => $item['question_number'],
                         'question_type' => $item['question_type'],
-                        'answer' =>  $item['answer'],
-                        'correct_answer' =>  $item['correct_answer'],
+                        'answer' => $item['answer'],
+                        'correct_answer' => $item['correct_answer'],
                         'mark_status' => 0,
-                        'submitted' =>  $item['submitted'],
+                        'submitted' => $item['submitted'],
                         'submitted_time' => $item['submitted_time'],
-                        'duration' => $item['duration']
+                        'duration' => $item['duration'],
                     ]);
                 }
             });
 
-            return $this->success(null, "Submitted Successfully");
+            return $this->success(null, 'Submitted Successfully');
         } catch (\Throwable $th) {
-            throw new Exception($th);
+            throw new Exception($th, previous: $th);
         }
     }
 
     public function getAnswerSubject($user, $request)
     {
         $data = CbtAnswer::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->question_type)
-        ->where('subject_id', $request->subject_id)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->question_type)
+            ->where('subject_id', $request->subject_id)
+            ->get();
 
-        if(!$data){
-            return $this->error(null, "Not found!", 404);
+        if (! $data) {
+            return $this->error(null, 'Not found!', 404);
         }
 
         $data = CbtAnswerResource::collection($data);
 
-        return $this->success($data, "Successful");
+        return $this->success($data, 'Successful');
     }
 
     public function getAnswerOneStudent($user, $request)
     {
         $data = CbtAnswer::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->question_type)
-        ->where('subject_id', $request->subject_id)
-        ->where('student_id', $request->student_id)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->question_type)
+            ->where('subject_id', $request->subject_id)
+            ->where('student_id', $request->student_id)
+            ->get();
 
-        if(!$data){
-            return $this->error(null, "Not found!", 404);
+        if (! $data) {
+            return $this->error(null, 'Not found!', 404);
         }
 
         $data = CbtAnswerResource::collection($data);
 
-        return $this->success($data, "Successful");
+        return $this->success($data, 'Successful');
     }
 
     public function cbtPublish($user, $request)
     {
         try {
             $assign = CbtQuestion::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->where('period', $request->period)
-            ->where('term', $request->term)
-            ->where('session', $request->session)
-            ->where('subject_id', $request->subject_id)
-            ->where('question_type', $request->question_type)
-            ->get();
+                ->where('campus', $user->campus)
+                ->where('period', $request->period)
+                ->where('term', $request->term)
+                ->where('session', $request->session)
+                ->where('subject_id', $request->subject_id)
+                ->where('question_type', $request->question_type)
+                ->get();
 
             if ($request->is_publish == 1) {
                 $assign->each(function ($cbt) {
                     $cbt->update([
-                        'status' => 'published'
+                        'status' => 'published',
                     ]);
                 });
             } else {
                 $assign->each(function ($cbt) {
                     $cbt->update([
-                        'status' => 'unpublished'
+                        'status' => 'unpublished',
                     ]);
                 });
             }
 
-            return $this->success(null, "Published successfully!");
+            return $this->success(null, 'Published successfully!');
         } catch (\Throwable $th) {
-            throw new Exception($th);
+            throw new Exception($th, previous: $th);
         }
     }
 
@@ -407,7 +406,7 @@ class CbtService {
                     'student_total_mark' => $result['student_total_mark'],
                     'test_total_mark' => $result['test_total_mark'],
                     'student_duration' => $result['student_duration'],
-                    'test_duration' => $result['test_duration']
+                    'test_duration' => $result['test_duration'],
                 ]);
 
                 $performanceData = $data['performance'];
@@ -428,12 +427,12 @@ class CbtService {
                     'total_answer' => $performanceData['total_answer'],
                     'test_total_mark' => $performanceData['test_total_mark'],
                     'student_duration' => $performanceData['student_duration'],
-                    'test_duration' => $performanceData['test_duration']
+                    'test_duration' => $performanceData['test_duration'],
                 ]);
             });
 
-            return $this->success(null, "Submitted successfully");
-        } catch (\Exception $e) {
+            return $this->success(null, 'Submitted successfully');
+        } catch (Exception $e) {
             return $this->error(null, $e->getMessage());
         }
     }
@@ -441,22 +440,22 @@ class CbtService {
     public function getStudentResult($user, $request)
     {
         $data = CbtResult::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('student_id', $request->student_id)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->question_type)
-        ->where('subject_id', $request->subject_id)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('student_id', $request->student_id)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->question_type)
+            ->where('subject_id', $request->subject_id)
+            ->get();
 
-        if(empty($data)){
-            return $this->error(null, "Not found!", 404);
+        if (empty($data)) {
+            return $this->error(null, 'Not found!', 404);
         }
 
         $data = CbtResultResource::collection($data);
 
-        return $this->success($data, "Successful");
+        return $this->success($data, 'Successful');
     }
 
     public function getChart($user, $request)
@@ -469,7 +468,7 @@ class CbtService {
 
         $query = DB::table('cbt_performances')
             ->select('student_id', 'student_total_mark', 'test_total_mark', 'student_duration', 'test_duration', 'correct_answer',
-            'incorrect_answer', 'unattempted_question', 'total_answer')
+                'incorrect_answer', 'unattempted_question', 'total_answer')
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->where('subject_id', $subjectId);
@@ -503,7 +502,7 @@ class CbtService {
                 'correct_answer' => $correctAnswer,
                 'incorrect_answer' => $incorrectAnswer,
                 'unattempted_question' => $unattempt,
-                'total_answer' => $totalAnswer
+                'total_answer' => $totalAnswer,
             ];
 
             $studentsData[] = $studentData;
@@ -514,10 +513,10 @@ class CbtService {
             'term' => $term,
             'session' => $session,
             'subject_id' => $subjectId,
-            'students' => $studentsData
+            'students' => $studentsData,
         ];
 
-        return $this->success($data, "Performance Chart", 200);
+        return $this->success($data, 'Performance Chart', 200);
     }
 
     /**
@@ -565,11 +564,12 @@ class CbtService {
                 }
 
                 $expectedLetter = chr(ord($expectedLetter) + 1);
+
                 continue;
             }
 
             // Any non-option line after we started collecting means a new question begins.
-            if (!empty($current['options']) || !empty($current['question'])) {
+            if (! empty($current['options']) || ! empty($current['question'])) {
                 $this->finalizeBulkQuestion($current, $questions, $errors);
                 $current = $this->emptyBulkQuestion();
                 $expectedLetter = 'A';
@@ -598,7 +598,7 @@ class CbtService {
      */
     private function matchBulkOptionLine(string $line): ?array
     {
-        if (!preg_match('/^\s*[\(\[]?\s*([A-Da-d])\s*[\)\].:\-]\s*(.*)$/u', $line, $matches)) {
+        if (! preg_match('/^\s*[\(\[]?\s*([A-Da-d])\s*[\)\].:\-]\s*(.*)$/u', $line, $matches)) {
             return null;
         }
 
@@ -636,28 +636,31 @@ class CbtService {
 
         if ($questionText === '') {
             $errors[] = ['question' => '(missing question text)', 'reason' => 'Question text is missing.'];
+
             return;
         }
 
         $missing = [];
         foreach (['A', 'B', 'C', 'D'] as $letter) {
-            if (!isset($current['options'][$letter]) || $current['options'][$letter] === '') {
+            if (! isset($current['options'][$letter]) || $current['options'][$letter] === '') {
                 $missing[] = $letter;
             }
         }
 
-        if (!empty($missing)) {
-            $errors[] = ['question' => $questionText, 'reason' => 'Missing option(s): ' . implode(', ', $missing) . '.'];
+        if ($missing !== []) {
+            $errors[] = ['question' => $questionText, 'reason' => 'Missing option(s): '.implode(', ', $missing).'.'];
+
             return;
         }
 
         $answerLetter = $current['answer'];
 
-        if ($answerLetter === null || !isset($current['options'][$answerLetter])) {
+        if ($answerLetter === null || ! isset($current['options'][$answerLetter])) {
             $errors[] = [
                 'question' => $questionText,
-                'reason' => 'Correct answer not marked. Add the correct option letter in brackets e.g. (A) at the end of the correct option.'
+                'reason' => 'Correct answer not marked. Add the correct option letter in brackets e.g. (A) at the end of the correct option.',
             ];
+
             return;
         }
 
@@ -670,9 +673,4 @@ class CbtService {
             'answer' => $current['options'][$answerLetter],
         ];
     }
-
 }
-
-
-
-

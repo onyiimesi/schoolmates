@@ -15,15 +15,15 @@ return new class extends Migration
     {
         Schema::create('staff', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger("designation_id");
+            $table->unsignedBigInteger('designation_id');
             $table->string('department');
             $table->string('surname');
             $table->string('firstname');
             $table->string('middlename');
             $table->string('username');
             $table->foreign('designation_id')
-            ->references('id')
-            ->on('designations');
+                ->references('id')
+                ->on('designations');
             $table->string('email')->unique();
             $table->string('phoneno');
             $table->string('address');

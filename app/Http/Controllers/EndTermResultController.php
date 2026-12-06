@@ -22,9 +22,9 @@ class EndTermResultController extends Controller
     public function endterm(Request $request)
     {
         $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'term' => 'required|string',
-            'session' => 'required|string',
+            'student_id' => ['required', 'exists:students,id'],
+            'term' => ['required', 'string'],
+            'session' => ['required', 'string'],
         ]);
 
         $user = Auth::user();
@@ -46,7 +46,7 @@ class EndTermResultController extends Controller
                 'period' => PeriodicName::SECONDHALF,
                 'term' => $validated['term'],
                 'session' => $validated['session'],
-                'status' => ResultStatus::RELEASED
+                'status' => ResultStatus::RELEASED,
             ])
             ->get();
 
@@ -58,9 +58,9 @@ class EndTermResultController extends Controller
     public function staffEndTerm(Request $request)
     {
         $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'term' => 'required|string',
-            'session' => 'required|string',
+            'student_id' => ['required', 'exists:students,id'],
+            'term' => ['required', 'string'],
+            'session' => ['required', 'string'],
         ]);
 
         $user = Auth::user();
@@ -80,7 +80,7 @@ class EndTermResultController extends Controller
                 'student_id' => $validated['student_id'],
                 'period' => PeriodicName::SECONDHALF,
                 'term' => $validated['term'],
-                'session' => $validated['session']
+                'session' => $validated['session'],
             ])
             ->get();
 
@@ -114,7 +114,7 @@ class EndTermResultController extends Controller
         return [
             'status' => 'true',
             'message' => '',
-            'data' => $resourceCollection
+            'data' => $resourceCollection,
         ];
     }
 
@@ -134,20 +134,20 @@ class EndTermResultController extends Controller
         $grade = GradingSystem::where('score_to', '>=', $studentAverage)->first();
 
         return [
-            "status" => true,
-            "Class Average" => $classAverage,
-            "Student Average" => $studentAverage,
-            "Grade" => $grade ? $grade->remark : 'No grade',
+            'status' => true,
+            'Class Average' => $classAverage,
+            'Student Average' => $studentAverage,
+            'Grade' => $grade ? $grade->remark : 'No grade',
         ];
     }
 
     public function studentaverage(Request $request): array
     {
         $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'term' => 'required|string',
-            'session' => 'required|string',
-            'class_name' => 'required|string',
+            'student_id' => ['required', 'exists:students,id'],
+            'term' => ['required', 'string'],
+            'session' => ['required', 'string'],
+            'class_name' => ['required', 'string'],
         ]);
 
         $user = Auth::user();
@@ -163,13 +163,13 @@ class EndTermResultController extends Controller
             ->where('score_to', '>=', $studentAverage)
             ->first();
 
-        $grades = $studentAverage > 90 ? "EXCELLENT" : ($grade->remark ?? "");
+        $grades = $studentAverage > 90 ? 'EXCELLENT' : ($grade->remark ?? '');
 
         return [
-            "status" => true,
-            "Student Average" => $studentAverage,
-            "Class Average" => number_format($classAverage, 2),
-            "Grade" => $grades,
+            'status' => true,
+            'Student Average' => $studentAverage,
+            'Class Average' => number_format($classAverage, 2),
+            'Grade' => $grades,
         ];
     }
 }

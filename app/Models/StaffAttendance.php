@@ -12,10 +12,10 @@ class StaffAttendance extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'staff_id', 
-        'time_in', 
-        'date_in', 
-        'time_out', 
+        'staff_id',
+        'time_in',
+        'date_in',
+        'time_out',
         'date_out',
 
     ];

@@ -8,6 +8,7 @@ use App\Models\PreSchool;
 use App\Models\PreSchoolSubjectClass;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class PreSchoolController extends Controller
@@ -17,7 +18,7 @@ class PreSchoolController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -25,7 +26,7 @@ class PreSchoolController extends Controller
 
         $preschool = PreSchoolResource::collection(
             PreSchool::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)->get()
+                ->where('campus', $user->campus)->get()
         );
 
         return $this->success($preschool, 'Preschools');
@@ -34,8 +35,8 @@ class PreSchoolController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(PreSchoolRequest $request)
     {
@@ -46,13 +47,13 @@ class PreSchoolController extends Controller
         $preschool = PreSchool::create([
             'sch_id' => $user->sch_id,
             'campus' => $user->campus,
-            'name' => $request->name
+            'name' => $request->name,
         ]);
 
         return [
             'status' => '',
             'message' => 'Created Successfully',
-            'data' => $preschool
+            'data' => $preschool,
         ];
 
     }
@@ -61,7 +62,7 @@ class PreSchoolController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(PreSchool $preschool)
     {
@@ -70,16 +71,15 @@ class PreSchoolController extends Controller
         return [
             'status' => 'true',
             'message' => '',
-            'data' => $preschools
+            'data' => $preschools,
         ];
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, PreSchool $preschool)
     {
@@ -87,17 +87,17 @@ class PreSchoolController extends Controller
 
         $preschool->update($request->all());
         PreSchoolSubjectClass::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('class_id', $preschool->id)->update([
-            'class' => $preschool->name
-        ]);
+            ->where('campus', $user->campus)
+            ->where('class_id', $preschool->id)->update([
+                'class' => $preschool->name,
+            ]);
 
         $preschools = new PreSchoolResource($preschool);
 
         return [
-            "status" => 'true',
-            "message" => 'Updated Successfully',
-            "data" => $preschools
+            'status' => 'true',
+            'message' => 'Updated Successfully',
+            'data' => $preschools,
         ];
 
     }
@@ -106,7 +106,7 @@ class PreSchoolController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(PreSchool $preschool)
     {

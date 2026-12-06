@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('schools', 'admission_number_initial')) {
+        if (! Schema::hasColumn('schools', 'admission_number_initial')) {
             Schema::table('schools', function (Blueprint $table) {
-                $table->string('admission_number_initial')->after('pricing_id')->nullable();
+                $table->string('admission_number_initial')->nullable();
             });
         }
     }

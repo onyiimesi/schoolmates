@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\VehicleMaintenanceRequest;
 use App\Http\Resources\VehicleMaintenanceResource;
 use App\Models\VehicleMaintenance;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class VehicleMaintenanceController extends Controller
 {
-    public function maintenance(VehicleMaintenanceRequest $request){
+    public function maintenance(VehicleMaintenanceRequest $request)
+    {
 
         $request->validated($request->all());
 
@@ -28,30 +28,31 @@ class VehicleMaintenanceController extends Controller
             'mechanic_name' => $request->mechanic_name,
             'mechanic_phone' => $request->mechanic_phone,
             'cost_of_maintenance' => $request->cost_of_maintenance,
-            'initial_payment' => $request->initial_payment
+            'initial_payment' => $request->initial_payment,
         ]);
 
         return [
             'status' => '',
             'message' => 'Added Successfully',
-            'data' => $vehicle
+            'data' => $vehicle,
         ];
 
     }
 
-    public function getmaintenance(){
+    public function getmaintenance()
+    {
         $user = Auth::user();
-        
+
         $main = VehicleMaintenanceResource::collection(
             VehicleMaintenance::where('sch_id', $user->sch_id)
-            ->where('sch_id', $user->sch_id)
-            ->get()
+                ->where('sch_id', $user->sch_id)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => '',
-            'data' => $main
+            'data' => $main,
         ];
     }
 }

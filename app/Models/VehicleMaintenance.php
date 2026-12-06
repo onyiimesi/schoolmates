@@ -23,6 +23,6 @@ class VehicleMaintenance extends Model implements Auditable
         'mechanic_name',
         'mechanic_phone',
         'cost_of_maintenance',
-        'initial_payment'
+        'initial_payment',
     ];
 }

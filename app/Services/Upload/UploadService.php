@@ -8,22 +8,11 @@ use Illuminate\Support\Facades\App;
 
 class UploadService
 {
-    public $file;
-    public $name;
-    public $schId;
-    public $data;
-
-    public function __construct($file, $name, $schId, $data = null)
-    {
-        $this->file = $file;
-        $this->name = $name;
-        $this->schId = $schId;
-        $this->data = $data;
-    }
+    public function __construct(public $file, public $name, public $schId, public $data = null) {}
 
     public function run()
     {
-        if(App::environment('production')) {
+        if (App::environment('production')) {
 
             $file = $this->file;
             $folderName = $this->name;
@@ -42,7 +31,7 @@ class UploadService
                 'image/png' => 'png',
             ];
 
-            $extension = isset($mimeToExt[$mimeType]) ? $mimeToExt[$mimeType] : 'bin';
+            $extension = $mimeToExt[$mimeType] ?? 'bin';
 
             // Remove the base64 header
             $replace = substr($file, 0, strpos($file, ',') + 1);
@@ -51,16 +40,16 @@ class UploadService
 
             $file_name = time().'.'.$extension;
             $sch = $this->schId;
-            $path = $folderName . '/' . $sch;
+            $path = $folderName.'/'.$sch;
 
-            if($this->data !== null){
+            if ($this->data !== null) {
                 $fileId = $this->data->file_id;
-                (new DeleteService($fileId, null))->run();
+                new DeleteService($fileId, null)->run();
             }
 
-            $data = (new ImageKitService($file, $file_name, $path))->run();
+            $data = new ImageKitService($file, $file_name, $path)->run();
 
-        } elseif(App::environment(['staging', 'local'])){
+        } elseif (App::environment(['staging', 'local'])) {
 
             $file = $this->file;
             $folderName = config('services.base_url').$this->name;
@@ -79,7 +68,7 @@ class UploadService
                 'image/png' => 'png',
             ];
 
-            $extension = isset($mimeToExt[$mimeType]) ? $mimeToExt[$mimeType] : 'bin';
+            $extension = $mimeToExt[$mimeType] ?? 'bin';
 
             // Remove the base64 header
             $replace = substr($file, 0, strpos($file, ',') + 1);
@@ -89,24 +78,21 @@ class UploadService
             $file_name = uniqid().'.'.$extension;
             $sch = $this->schId;
 
-            $folderPath = '/'. $this->name .'/'. $sch;
-            if (!file_exists(public_path($folderPath))) {
+            $folderPath = '/'.$this->name.'/'.$sch;
+            if (! file_exists(public_path($folderPath))) {
                 mkdir(public_path($folderPath), 0777, true);
             }
 
-            $path = public_path().'/'.$this->name.'/'. $sch. '/'. $file_name;
+            $path = public_path().'/'.$this->name.'/'.$sch.'/'.$file_name;
             $success = file_put_contents($path, base64_decode($base64Content));
 
             if ($success === false) {
-                throw new \Exception("Failed to write file to disk.");
+                throw new \Exception('Failed to write file to disk.');
             }
 
-            $data = $folderName .'/'. $sch .'/'. $file_name;
+            $data = $folderName.'/'.$sch.'/'.$file_name;
         }
 
         return $data;
     }
 }
-
-
-

@@ -9,14 +9,6 @@ use Illuminate\Validation\Rule;
 class UpdateStaffRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -25,7 +17,7 @@ class UpdateStaffRequest extends FormRequest
     {
         $designationId = $this->input(
             'designation_id',
-            optional($this->route('staff'))->designation_id
+            $this->route('staff')?->designation_id
         );
 
         return [
@@ -42,7 +34,7 @@ class UpdateStaffRequest extends FormRequest
             'signature' => ['nullable', 'string'],
             'teacher_type' => [
                 'exclude_unless:designation_id,4',
-                Rule::requiredIf(fn() => $designationId == 4),
+                Rule::requiredIf(fn () => $designationId == 4),
                 'string',
                 Rule::in(['class teacher', 'subject teacher']),
             ],

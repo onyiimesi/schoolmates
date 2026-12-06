@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class PrincipalCommentResource extends JsonResource
@@ -9,8 +11,8 @@ class PrincipalCommentResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request)
     {
@@ -21,7 +23,7 @@ class PrincipalCommentResource extends JsonResource
                 'hos_fullname' => (string) $this->hos_fullname,
                 'hos_comment' => (string) $this->hos_comment,
                 'signature' => (string) $this->signature,
-            ]
+            ],
         ];
     }
 }

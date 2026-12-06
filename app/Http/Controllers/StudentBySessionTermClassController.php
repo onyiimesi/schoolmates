@@ -6,6 +6,7 @@ use App\Enum\StudentStatus;
 use App\Http\Resources\StudentResource;
 use App\Models\AcademicSessions;
 use App\Models\Student;
+use App\Services\Accounting\AccountingContextService;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,50 +15,59 @@ class StudentBySessionTermClassController extends Controller
 {
     use HttpResponses;
 
-    public function studentsessionclassterm(Request $request){
+    public function studentsessionclassterm(Request $request)
+    {
 
         $user = Auth::user();
+        $campus = resolve(AccountingContextService::class)->resolveCampus($request, required: true);
+        $requestedSession = $request->route('session') ?? $request->input('session');
+        $requestedClass = $request->route('class') ?? $request->input('class');
 
         $session = AcademicSessions::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->where('academic_session', $request->session)
+            ->where('campus', $campus)
+            ->where('academic_session', $requestedSession)
             ->first();
 
-        if(!$session){
-            return $this->error(null, "Academic session does not match", 400);
+        if (! $session) {
+            return $this->error(null, 'Academic session does not match', 400);
         }
 
         $search = Student::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->whereClass("present_class", $request->class)
+            ->where('campus', $campus)
+            ->whereClass('present_class', $requestedClass)
             ->where('status', StudentStatus::ACTIVE)
             ->get();
 
         $data = StudentResource::collection($search);
 
-        return $this->success($data, "Student list");
+        return $this->success($data, 'Student list');
     }
 
     // Student By Class (Principal)
     public function studentbyclass(Request $request)
     {
         $user = Auth::user();
+        $campus = resolve(AccountingContextService::class)->resolveCampus($request, required: true);
+        $requestedClass = $request->route('present_class') ?? $request->input('present_class');
+
+        $scopedUser = clone $user;
+        $scopedUser->campus = $campus;
 
         // Match the broadsheet: only students who have results for this class
         // in the current session. This keeps newly promoted students without
         // results out of the class list.
-        $currentSession = currentAcademicSession($user);
+        $currentSession = currentAcademicSession($scopedUser);
 
         $searchStud = $currentSession
             ? studentsWithResultsForClassSession(
-                $user,
-                $request->present_class,
+                $scopedUser,
+                $requestedClass,
                 $currentSession,
             )
-            : studentsForClassSession($user, $request->present_class);
+            : studentsForClassSession($scopedUser, $requestedClass);
 
         $data = StudentResource::collection($searchStud);
 
-        return $this->success($data, "Student list");
+        return $this->success($data, 'Student list');
     }
 }

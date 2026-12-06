@@ -21,7 +21,7 @@ class FlipClassAssessmentPerformance extends Model
         'question_type',
         'total_mark',
         'percentage_score',
-        'week'
+        'week',
     ];
 
     public function flipClassAssessment()

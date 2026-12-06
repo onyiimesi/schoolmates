@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RegisterSubjectRequest;
 use App\Models\RegisterSubject;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class RegisterSubjectController extends Controller
@@ -12,7 +13,7 @@ class RegisterSubjectController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -22,8 +23,8 @@ class RegisterSubjectController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(RegisterSubjectRequest $request)
     {
@@ -44,9 +45,9 @@ class RegisterSubjectController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Added Successfully',
-            "data" => $regsub
+            'status' => 'true',
+            'message' => 'Added Successfully',
+            'data' => $regsub,
         ];
     }
 
@@ -54,7 +55,7 @@ class RegisterSubjectController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -65,7 +66,7 @@ class RegisterSubjectController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -75,9 +76,8 @@ class RegisterSubjectController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -88,7 +88,7 @@ class RegisterSubjectController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

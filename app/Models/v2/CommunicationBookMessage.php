@@ -15,7 +15,7 @@ class CommunicationBookMessage extends Model
         'receiver_id',
         'receiver_type',
         'admission_number',
-        'status'
+        'status',
     ];
 
     public function communicationbook()

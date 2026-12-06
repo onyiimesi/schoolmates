@@ -31,7 +31,7 @@ class StaffScanAttendance extends Model
     protected function casts(): array
     {
         return [
-            'location' => 'array'
+            'location' => 'array',
         ];
     }
 

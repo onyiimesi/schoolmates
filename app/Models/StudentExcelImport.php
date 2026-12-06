@@ -14,6 +14,6 @@ class StudentExcelImport extends Model implements Auditable
     protected $fillable = [
         'sch_id',
         'campus',
-        'file'
+        'file',
     ];
 }

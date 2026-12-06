@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Enum\ResultStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * @property int $id
@@ -44,9 +44,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $status
  * @property string $result_type
  * @property string|null $performance_remark
- * @property-read  \App\Models\StudentScore $studentScores
- * @property-read  \App\Models\Student $student
- * @property-read  \App\Models\Staff $results
+ * @property-read  StudentScore $studentScores
+ * @property-read  Student $student
+ * @property-read  Staff $results
  */
 class Result extends Model implements Auditable
 {
@@ -90,7 +90,7 @@ class Result extends Model implements Auditable
         'computed_midterm',
         'computed_endterm',
         'result_type',
-        'performance_remark'
+        'performance_remark',
     ];
 
     protected $casts = [
@@ -101,7 +101,7 @@ class Result extends Model implements Auditable
 
     public static function createOne($staff, $data, $hos)
     {
-        $create = new self();
+        $create = new self;
 
         $create->sch_id = $staff->sch_id;
         $create->campus = $staff->campus;
@@ -119,10 +119,10 @@ class Result extends Model implements Auditable
         $create->performance_remark = $data->performance_remark;
         $create->teacher_comment = $data->teacher_comment;
         $create->teacher_id = $data->teacher_id;
-        $create->teacher_fullname = $staff->surname . ' '. $staff->firstname;
+        $create->teacher_fullname = $staff->surname.' '.$staff->firstname;
         $create->hos_comment = $data->hos_comment;
         $create->hos_id = $data->hos_id;
-        $create->hos_fullname = !empty($hos) ? "{$hos->surname} {$hos->firstname}" : null;
+        $create->hos_fullname = ! empty($hos) ? "{$hos->surname} {$hos->firstname}" : null;
         $create->computed_endterm = 'true';
         $create->result_type = 'endterm';
         $create->status = ResultStatus::NOTRELEASED->value;

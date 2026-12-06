@@ -26,7 +26,7 @@ class CommunicationBook extends Model
         'file',
         'file_name',
         'file_id',
-        'status'
+        'status',
     ];
 
     public function staff()

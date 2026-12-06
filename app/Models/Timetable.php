@@ -12,13 +12,13 @@ class Timetable extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'title', 
-        'description', 
-        'file', 
-        'sch_id', 
-        'period', 
+        'title',
+        'description',
+        'file',
+        'sch_id',
+        'period',
         'term',
         'session',
-        'campus', 
+        'campus',
     ];
 }

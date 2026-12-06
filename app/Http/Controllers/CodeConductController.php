@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CodeConductRequest;
 use App\Models\CodeCoduct;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class CodeConductController extends Controller
@@ -12,7 +13,7 @@ class CodeConductController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -22,8 +23,8 @@ class CodeConductController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(CodeConductRequest $request)
     {
@@ -32,16 +33,16 @@ class CodeConductController extends Controller
 
         $code = CodeCoduct::create([
             'sch_id' => $user->sch_id,
-            'campus' => $user->campus,  
+            'campus' => $user->campus,
             'rule' => $request->rule,
             'description' => $request->description,
             'apply_to' => $request->apply_to,
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Created Successfully',
-            "data" => $code
+            'status' => 'true',
+            'message' => 'Created Successfully',
+            'data' => $code,
         ];
     }
 
@@ -49,7 +50,7 @@ class CodeConductController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -60,7 +61,7 @@ class CodeConductController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -70,9 +71,8 @@ class CodeConductController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -83,7 +83,7 @@ class CodeConductController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

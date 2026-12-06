@@ -24,7 +24,6 @@ class Subscription extends Model
         'amount' => 'decimal:2',
     ];
 
-
     public function school()
     {
         return $this->belongsTo(Schools::class, 'school_id', 'id');

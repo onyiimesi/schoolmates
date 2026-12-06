@@ -12,10 +12,10 @@ class DressCode extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'day', 
-        'wear', 
-        'description', 
+        'day',
+        'wear',
+        'description',
         'sch_id',
-        'campus'
+        'campus',
     ];
 }

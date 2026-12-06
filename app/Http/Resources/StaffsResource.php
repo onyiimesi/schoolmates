@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class StaffsResource extends JsonResource
@@ -9,8 +11,8 @@ class StaffsResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request)
     {
@@ -22,7 +24,7 @@ class StaffsResource extends JsonResource
                 'sch_id' => (string) $this->sch_id,
                 'campus' => (string) $this->campus,
                 'designation_id' => (string) $this->designation_id,
-                'designation' => (string) optional($this->designation)->designation_name,
+                'designation' => (string) $this->designation?->designation_name,
                 'department' => (string) $this->department,
                 'surname' => (string) $this->surname,
                 'firstname' => (string) $this->firstname,
@@ -38,11 +40,11 @@ class StaffsResource extends JsonResource
                 'is_preschool' => (string) $this->is_preschool,
                 'signature' => (string) $this->signature,
                 'teacher_type' => (string) $this->teacher_type,
-                'class_assigned'  => $this->resolveClassAssigned(),
+                'class_assigned' => $this->resolveClassAssigned(),
                 'subjects' => $this->resolveSubjectAssignments(),
                 'status' => (string) $this->status,
                 'plan' => (string) $plan->plan,
-            ]
+            ],
         ];
     }
 
@@ -68,7 +70,7 @@ class StaffsResource extends JsonResource
         }
 
         return $this->subjectTeachers
-            ->map(fn($record) => [
+            ->map(fn ($record) => [
                 'class_id' => (string) $record->class_id,
                 'class_name' => (string) $record->class_name,
                 'subjects' => $this->resolveSubjects($record),
@@ -84,7 +86,7 @@ class StaffsResource extends JsonResource
     {
         if ($subjectTeacher->subjects->isNotEmpty()) {
             return $subjectTeacher->subjects
-                ->map(fn($subject) => [
+                ->map(fn ($subject) => [
                     'id' => (string) $subject->id,
                     'name' => $subject->subject_name,
                 ])
@@ -93,7 +95,7 @@ class StaffsResource extends JsonResource
 
         // Legacy JSON fallback
         return collect($subjectTeacher->subject ?? [])
-            ->map(fn($subject) => [
+            ->map(fn ($subject) => [
                 'id' => null,
                 'name' => $subject['name'],
             ])

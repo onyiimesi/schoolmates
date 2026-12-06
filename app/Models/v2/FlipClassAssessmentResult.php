@@ -22,6 +22,6 @@ class FlipClassAssessmentResult extends Model
         'total_mark',
         'score',
         'flip_class_assessment_id',
-        'week'
+        'week',
     ];
 }

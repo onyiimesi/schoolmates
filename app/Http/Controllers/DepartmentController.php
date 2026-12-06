@@ -7,6 +7,7 @@ use App\Http\Resources\DepartmentResource;
 use App\Models\Department;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class DepartmentController extends Controller
@@ -20,10 +21,8 @@ class DepartmentController extends Controller
 
         $depart = DepartmentResource::collection(
             Department::where('sch_id', $user->sch_id)
-            ->when($campus, function ($query) use ($campus) {
-                return $query->where('campus', $campus);
-            })
-            ->get()
+                ->when($campus, fn ($query) => $query->where('campus', $campus))
+                ->get()
         );
 
         return $this->success($depart, 'All Departments Fetched Successfully');
@@ -38,7 +37,7 @@ class DepartmentController extends Controller
             'sch_id' => $user->sch_id,
             'campus' => $user->campus,
             'department_name' => $request->department_name,
-            'department_id' => $request->department_id
+            'department_id' => $request->department_id,
         ]);
 
         return $this->success($departm, 'Department Created Successfully');
@@ -64,7 +63,7 @@ class DepartmentController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Department $department)
     {

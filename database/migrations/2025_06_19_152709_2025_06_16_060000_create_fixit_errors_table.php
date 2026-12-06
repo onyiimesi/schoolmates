@@ -4,10 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        if (!Schema::hasTable('fixit_errors')) {
+        if (! Schema::hasTable('fixit_errors')) {
             Schema::create('fixit_errors', function (Blueprint $table) {
                 $table->id();
                 $table->string('url')->index();
@@ -24,7 +25,7 @@ return new class extends Migration {
                 $table->string('environment')->nullable();
                 $table->enum('status', ['not_fixed', 'fixed'])->default('not_fixed')->index();
                 $table->timestamps();
-    
+
                 $table->index('created_at');
             });
         }
@@ -35,4 +36,3 @@ return new class extends Migration {
         Schema::dropIfExists('fixit_errors');
     }
 };
-

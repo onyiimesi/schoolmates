@@ -3,23 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expenses;
+use App\Services\Accounting\AccountingContextService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class TotalExpenseController extends Controller
 {
-    public function totalexpense(){
-        $user = Auth::user();
+    public function __construct(protected AccountingContextService $accountingContext) {}
 
-        $amount = Expenses::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->sum('amount');
+    public function totalexpense(Request $request)
+    {
+        $user = Auth::user();
+        $campus = $this->accountingContext->resolveListCampus($request, $user);
+        $context = $this->accountingContext->resolveContext($request, $campus);
+
+        $query = Expenses::where('sch_id', $user->sch_id)
+            ->when($campus !== null, fn ($query) => $query->where('campus', $campus));
+
+        $this->accountingContext->applyContext($query, $context);
 
         return [
             'status' => 'true',
             'message' => 'Total Expense',
-            'data' => $amount
+            'data' => (float) $query->sum('amount'),
+            'meta' => [
+                'campus' => $campus,
+                'period' => $context['period'],
+                'term' => $context['term'],
+                'session' => $context['session'],
+            ],
         ];
-
     }
 }

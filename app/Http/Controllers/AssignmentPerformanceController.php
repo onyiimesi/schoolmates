@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AssignmentMark;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,9 +57,9 @@ class AssignmentPerformanceController extends Controller
             'term' => $term,
             'session' => $session,
             'subject_id' => $subjectId,
-            'students' => $studentsData
+            'students' => $studentsData,
         ];
 
-        return $this->success($data, "Performance Chart", 200);
+        return $this->success($data, 'Performance Chart', 200);
     }
 }

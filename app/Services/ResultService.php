@@ -15,6 +15,7 @@ class ResultService
     public function getSettings()
     {
         $settings = ScoreOption::select('id', 'label', 'is_default', 'assessment_type')->get();
+
         return $this->success($settings, 'Settings');
     }
 
@@ -29,17 +30,17 @@ class ResultService
                 ->exists();
 
             if ($schoolSettings && ! $request->unlock) {
-                return $this->error(null, "Settings cannot be modified as they are already locked for your school.", 400);
+                return $this->error(null, 'Settings cannot be modified as they are already locked for your school.', 400);
             }
         }
 
         $scoreOption = ScoreOption::findOrFail($request->score_option_id);
 
-        $segments = array_map('trim', explode('-', $request->value));
+        $segments = array_map(trim(...), explode('-', $request->value));
 
-        $allNumeric = collect($segments)->every(fn($part) => is_numeric($part));
+        $allNumeric = collect($segments)->every(fn ($part) => is_numeric($part));
 
-        if (!$allNumeric) {
+        if (! $allNumeric) {
             return $this->error(null, 'All score segments must be numeric', 422);
         }
 
@@ -60,11 +61,11 @@ class ResultService
         $data = SchoolScoreSetting::updateOrCreate(
             [
                 'sch_id' => $user->sch_id,
-                'campus' => $request->campus
+                'campus' => $request->campus,
             ],
             [
                 'score_option_id' => $request->score_option_id,
-                'value_score' => $request->value
+                'value_score' => $request->value,
             ]
         );
 
@@ -78,7 +79,7 @@ class ResultService
         $sch_id = request()->query('sch_id');
         $campus = request()->query('campus');
 
-        if (!$sch_id || !$campus) {
+        if (! $sch_id || ! $campus) {
             return $this->error(null, 'school id and campus are required', 422);
         }
 
@@ -87,7 +88,7 @@ class ResultService
             ->where('campus', $campus)
             ->first();
 
-        if (!$setting || !$setting->scoreOption) {
+        if (! $setting || ! $setting->scoreOption) {
             return $this->error(null, 'No settings found', 404);
         }
 
@@ -95,7 +96,7 @@ class ResultService
             'id' => $setting->scoreOption->id,
             'label' => $setting->scoreOption->label,
             'segments' => $setting->scoreOption->segments,
-            'assessment_type' => (int)$setting->scoreOption->assessment_type,
+            'assessment_type' => (int) $setting->scoreOption->assessment_type,
             'is_default' => $setting->scoreOption->is_default,
         ];
 
@@ -110,6 +111,7 @@ class ResultService
     public function getSheetSections()
     {
         $sheets = Sheet::select('id', 'section')->get();
+
         return $this->success($sheets, 'Sheet sections');
     }
 
@@ -146,14 +148,14 @@ class ResultService
         $term = $term ? strtolower(str_replace(' ', '-', $term)) : null;
 
         $setting = SchoolSheetSetting::when($sch_id && $campus, function ($query) use ($sch_id, $campus, $period, $term) {
-                $query->where('sch_id', $sch_id)
-                    ->where('campus', $campus)
-                    ->where('period', $period)
-                    ->where('term', $term);
-            })
+            $query->where('sch_id', $sch_id)
+                ->where('campus', $campus)
+                ->where('period', $period)
+                ->where('term', $term);
+        })
             ->first();
 
-        if (!$setting) {
+        if (! $setting) {
             return $this->error(null, 'No settings found', 404);
         }
 
@@ -168,6 +170,4 @@ class ResultService
 
         return $this->success($data, 'Settings');
     }
-
 }
-

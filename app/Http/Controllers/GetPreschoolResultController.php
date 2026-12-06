@@ -23,7 +23,7 @@ class GetPreschoolResultController extends Controller
                 'student_id' => $request->student_id,
                 'period' => $request->period,
                 'term' => $request->term,
-                'session' => $request->session
+                'session' => $request->session,
             ])
             ->get();
 
@@ -43,9 +43,9 @@ class GetPreschoolResultController extends Controller
                 'student_id' => $request->student_id,
                 'period' => $request->period,
                 'term' => $request->term,
-                'session' => $request->session
+                'session' => $request->session,
             ])
-            ->get()
+                ->get()
         );
 
         return $this->success($computed, 'Result Retrieved Successfully');

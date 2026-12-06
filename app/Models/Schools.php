@@ -36,7 +36,7 @@ class Schools extends Model implements Auditable
     ];
 
     protected $casts = [
-        'auto_generate' => 'boolean'
+        'auto_generate' => 'boolean',
     ];
 
     public function schoolPayment()

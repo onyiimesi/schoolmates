@@ -24,46 +24,41 @@ class AuthController extends Controller
 
         $staffGuard = Auth::guard('staffs');
         $studGuard = Auth::guard('studs');
-
         if ($staffGuard->attempt($request->only(['username', 'password']))) {
             $auth = Auth::guard('staffs')->user();
-
-            if (!in_array($auth->status, haystack: ['active'])) {
+            if ($auth->status != 'active') {
                 return $this->error(null, 'Account is inactive, contact support', 400);
             }
-
             $user = Staff::with(['school.activeSubscription', 'school.currentAcademicPeriod', 'subjectTeachers'])
                 ->where('sch_id', $auth->sch_id)
                 ->where('username', $auth->username)
                 ->first();
-
             $users = new LoginResource($user);
             $token = $user->createToken("API Token of {$user->username}");
 
             return $this->success([
                 'user' => $users,
                 'token' => $token->plainTextToken,
-                'expires_at' => $token->accessToken->expires_at
+                'expires_at' => $token->accessToken->expires_at,
             ], 'Login successful');
-        } elseif ($studGuard->attempt($request->only(['username', 'password']))) {
-            $auth = Auth::guard('studs')->user();
+        }
 
-            if (!in_array($auth->status, haystack: ['active'])) {
+        if ($studGuard->attempt($request->only(['username', 'password']))) {
+            $auth = Auth::guard('studs')->user();
+            if ($auth->status != 'active') {
                 return $this->error(null, 'Account is inactive, contact support', 400);
             }
-
             $stud = Student::with(['school.activeSubscription', 'school.currentAcademicPeriod'])
                 ->where('sch_id', $auth->sch_id)
                 ->where('username', $auth->username)
                 ->first();
-
             $studs = new StudentLoginResource($stud);
             $token = $stud->createToken("API Token of {$stud->username}");
 
             return $this->success([
                 'user' => $studs,
                 'token' => $token->plainTextToken,
-                'expires_at' => $token->accessToken->expires_at
+                'expires_at' => $token->accessToken->expires_at,
             ]);
         }
 
@@ -82,7 +77,7 @@ class AuthController extends Controller
 
         return $this->success([
             'data' => $user,
-            'token' => $user->createToken('API Token of ' . $user->name)->plainTextToken
+            'token' => $user->createToken('API Token of '.$user->name)->plainTextToken,
         ]);
     }
 
@@ -94,7 +89,7 @@ class AuthController extends Controller
         // Auth::user()->currentAccessToken()->delete();
 
         return $this->success([
-            'message' => 'You have successfully logged out and your token has been deleted'
+            'message' => 'You have successfully logged out and your token has been deleted',
         ]);
     }
 
@@ -112,8 +107,8 @@ class AuthController extends Controller
             ]);
 
             return $this->success(null, 'Password changed successfully');
-        } else {
-            return $this->error(null, 'Old Password did not match', 422);
         }
+
+        return $this->error(null, 'Old Password did not match', 422);
     }
 }

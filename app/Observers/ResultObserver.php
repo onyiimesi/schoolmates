@@ -8,7 +8,7 @@ use App\Services\Cache\CacheInvalidationService;
 class ResultObserver
 {
     public function __construct(
-        private CacheInvalidationService $cacheInvalidationService,
+        private readonly CacheInvalidationService $cacheInvalidationService,
     ) {}
 
     /**

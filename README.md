@@ -61,6 +61,18 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
+## Development Quality Gates
+
+This project uses Rector, Larastan, Laravel Pint, Nuno Maduro Essentials, Pest, ESLint, and a CI quality workflow.
+
+Run the full backend gate with:
+
+```bash
+composer quality
+```
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for local setup, all quality commands, and CI details. See [PROJECT_MODERNIZATION_REPORT.md](PROJECT_MODERNIZATION_REPORT.md) for the dependency upgrade and regression report.
+
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Campus extends Model implements Auditable
 {
@@ -25,26 +25,26 @@ class Campus extends Model implements Auditable
         'campus_type',
         'is_preschool',
         'status',
-        'created_by'
+        'created_by',
     ];
 
     protected function casts(): array
     {
         return [
-            'is_preschool' => 'boolean'
+            'is_preschool' => 'boolean',
         ];
     }
 
     protected function isPreschool(): Attribute
     {
         return Attribute::make(
-            get: fn($value) => filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 1 : 0,
-            set: fn($value) => filter_var($value, FILTER_VALIDATE_BOOLEAN)
+            get: fn ($value) => filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 1 : 0,
+            set: fn ($value) => filter_var($value, FILTER_VALIDATE_BOOLEAN)
         );
     }
 
     public function school()
     {
-        return $this->belongsTo(Schools::class, "sch_id", "sch_id");
+        return $this->belongsTo(Schools::class, 'sch_id', 'sch_id');
     }
 }

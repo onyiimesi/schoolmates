@@ -29,6 +29,6 @@ class BusRouting extends Model implements Auditable
         'route',
         'ways',
         'pickup_time',
-        'dropoff_time'
+        'dropoff_time',
     ];
 }

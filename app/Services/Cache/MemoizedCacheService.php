@@ -2,7 +2,6 @@
 
 namespace App\Services\Cache;
 
-use App\Services\Cache\FlexibleCacheService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
@@ -21,7 +20,7 @@ class MemoizedCacheService
 
     public function secondHalf($user, array $data): JsonResponse
     {
-        $memoKey = $this->buildMemoKey('second_half',  $data);
+        $memoKey = $this->buildMemoKey('second_half', $data);
 
         return Cache::memo()->remember($memoKey, 3600, fn () => $this->flexibleCacheService->secondHalf($user, $data));
     }

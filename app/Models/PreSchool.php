@@ -14,6 +14,6 @@ class PreSchool extends Model implements Auditable
     protected $fillable = [
         'sch_id',
         'campus',
-        'name'
+        'name',
     ];
 }

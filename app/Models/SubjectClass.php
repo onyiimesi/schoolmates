@@ -27,7 +27,7 @@ class SubjectClass extends Model implements Auditable
         'session',
         'class_id',
         'class_name',
-        'subject'
+        'subject',
     ];
 
     public function subjects()

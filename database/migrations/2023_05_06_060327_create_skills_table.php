@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('skills')) {
+        if (! Schema::hasTable('skills')) {
             Schema::create('skills', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');

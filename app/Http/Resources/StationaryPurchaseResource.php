@@ -25,17 +25,17 @@ class StationaryPurchaseResource extends JsonResource
                 'price' => $this->price,
                 'stationary_id' => $this->stationary_id,
                 'stationary_name' => $this->stationary?->name,
-                'created_at' => $this->created_at->toDateString()
+                'created_at' => $this->created_at->toDateString(),
             ],
             'relationships' => [
-                'stationary_supplier' => $this->whenLoaded('stationarySupplier', fn() => [
+                'stationary_supplier' => $this->whenLoaded('stationarySupplier', fn () => [
                     'id' => $this->stationarySupplier->id,
                     'first_name' => $this->stationarySupplier->first_name,
                     'last_name' => $this->stationarySupplier->last_name,
                     'phone_number' => $this->stationarySupplier->phone_number,
                     'address' => $this->stationarySupplier->address,
-                ])
-            ]
+                ]),
+            ],
         ];
     }
 }

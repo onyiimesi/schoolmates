@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class PreSchoolResultRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
@@ -24,8 +14,8 @@ class PreSchoolResultRequest extends FormRequest
     public function rules()
     {
         return [
-            'student_id' => ['required', 'string',],
-            'student_fullname' => ['required', 'string',],
+            'student_id' => ['required', 'string'],
+            'student_fullname' => ['required', 'string'],
             'admission_number' => ['required', 'string', 'max:255'],
             'class_name' => ['required', 'string', 'max:255'],
             'period' => ['required', 'string', 'max:255'],
@@ -33,7 +23,7 @@ class PreSchoolResultRequest extends FormRequest
             'session' => ['required', 'string', 'max:255'],
             'evaluation_report' => ['array'],
             'cognitive_development' => ['array'],
-            'teacher_comment' => ['string']
+            'teacher_comment' => ['string'],
         ];
     }
 }

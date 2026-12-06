@@ -8,14 +8,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class CreateStationaryRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -27,7 +19,7 @@ class CreateStationaryRequest extends FormRequest
             'cost_price' => ['nullable', 'numeric'],
             'selling_price' => ['nullable', 'numeric'],
             'quantity' => ['required', 'integer'],
-            'image' => ['nullable', 'file', 'mimes:png,jpg,jpeg']
+            'image' => ['nullable', 'file', 'mimes:png,jpg,jpeg'],
         ];
     }
 }

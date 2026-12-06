@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SkillsRequest;
 use App\Http\Resources\SkillsResource;
 use App\Models\Skills;
-use GuzzleHttp\Promise\Create;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class SkillsController extends Controller
@@ -14,7 +14,7 @@ class SkillsController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -22,21 +22,21 @@ class SkillsController extends Controller
 
         $skills = SkillsResource::collection(
             Skills::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)->get()
+                ->where('campus', $user->campus)->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'Skills',
-            'data' => $skills
+            'data' => $skills,
         ];
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(SkillsRequest $request)
     {
@@ -45,36 +45,36 @@ class SkillsController extends Controller
         $user = Auth::user();
 
         $skill = Skills::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('skill_type', $request->skill_type)->first();
-
-        if(empty($skill)){
+            ->where('campus', $user->campus)
+            ->where('skill_type', $request->skill_type)->first();
+        if (empty($skill)) {
             $skills = Skills::create([
                 'sch_id' => $user->sch_id,
                 'campus' => $user->campus,
                 'skill_type' => $request->skill_type,
-                'attribute' => $request->attribute
+                'attribute' => $request->attribute,
             ]);
 
             return [
                 'status' => 'true',
                 'message' => 'Added Successfully',
-                'data' => $skills
-            ];
-
-        }else if(!empty($skill)){
-
-            $skill->update([
-                'attribute' => $request->attribute
-            ]);
-
-            return [
-                'status' => 'true',
-                'message' => 'Added Successfully',
-                'data' => $skill
+                'data' => $skills,
             ];
         }
 
+        if (! empty($skill)) {
+            $skill->update([
+                'attribute' => $request->attribute,
+            ]);
+
+            return [
+                'status' => 'true',
+                'message' => 'Added Successfully',
+                'data' => $skill,
+            ];
+        }
+
+        return null;
 
     }
 
@@ -82,7 +82,7 @@ class SkillsController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Skills $skill)
     {
@@ -91,16 +91,15 @@ class SkillsController extends Controller
         return [
             'status' => 'true',
             'message' => '',
-            'data' => $skills
+            'data' => $skills,
         ];
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Skills $skill)
     {
@@ -109,9 +108,9 @@ class SkillsController extends Controller
         $skills = new SkillsResource($skill);
 
         return [
-            "status" => 'true',
-            "message" => 'Updated Successfully',
-            "data" => $skills
+            'status' => 'true',
+            'message' => 'Updated Successfully',
+            'data' => $skills,
         ];
     }
 
@@ -119,7 +118,7 @@ class SkillsController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Skills $skill)
     {

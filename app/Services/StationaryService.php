@@ -3,13 +3,13 @@
 namespace App\Services;
 
 use App\Http\Resources\StationaryPurchaseResource;
-use App\Models\Stationary;
-use App\Traits\HttpResponses;
 use App\Http\Resources\StationaryResource;
 use App\Http\Resources\StationarySaleResource;
+use App\Models\Stationary;
 use App\Models\StationaryPurchase;
 use App\Models\StationarySale;
 use App\Models\StationarySupplier;
+use App\Traits\HttpResponses;
 use Illuminate\Support\Facades\DB;
 
 class StationaryService
@@ -28,7 +28,7 @@ class StationaryService
         $stationaries = Stationary::with([
             'stationarySales.class',
             'stationarySales.student',
-            'stationaryPurchases.stationarySupplier'
+            'stationaryPurchases.stationarySupplier',
         ])
             ->where('sch_id', $schId)
             ->where('campus', $campus)
@@ -42,7 +42,7 @@ class StationaryService
     public function create($request)
     {
         $user = userAuth();
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
         if ($request->hasFile('image')) {
             $imagePath = uploadImage($request->image, 'stationary', $cleanSchId);
@@ -72,7 +72,7 @@ class StationaryService
         $stationary = Stationary::with([
             'stationarySales.class',
             'stationarySales.student',
-            'stationaryPurchases.stationarySupplier'
+            'stationaryPurchases.stationarySupplier',
         ])
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
@@ -99,7 +99,7 @@ class StationaryService
             return $this->error(null, 'Stationary not found', 404);
         }
 
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
         if ($request->hasFile('image')) {
             $imagePath = uploadImage($request->image, 'stationary', $cleanSchId);
@@ -187,7 +187,7 @@ class StationaryService
                         'class_id' => $saleData['class_id'],
                         'student_id' => $saleData['student_id'],
                         'date' => $saleData['date'],
-                        'quantity' => $saleData['quantity']
+                        'quantity' => $saleData['quantity'],
                     ]);
 
                     $stationary->decrement('quantity', $saleData['quantity']);
@@ -277,18 +277,16 @@ class StationaryService
             ->where('campus', $campus)
             ->paginate(25);
 
-        $suppliers->getCollection()->transform(function ($supplier) {
-            return [
-                'id' => $supplier->id,
-                'first_name' => $supplier->first_name,
-                'last_name' => $supplier->last_name,
-                'phone_number' => $supplier->phone_number,
-                'address' => $supplier->address,
-                'amount_owed' => $supplier->amount_owed,
-                'amount_paid' => $supplier->amount_paid,
-                'created_at' => $supplier->created_at->toDateString(),
-            ];
-        });
+        $suppliers->getCollection()->transform(fn ($supplier) => [
+            'id' => $supplier->id,
+            'first_name' => $supplier->first_name,
+            'last_name' => $supplier->last_name,
+            'phone_number' => $supplier->phone_number,
+            'address' => $supplier->address,
+            'amount_owed' => $supplier->amount_owed,
+            'amount_paid' => $supplier->amount_paid,
+            'created_at' => $supplier->created_at->toDateString(),
+        ]);
 
         return $this->withPagination($suppliers, 'Stationary suppliers list');
     }
@@ -496,7 +494,7 @@ class StationaryService
                 } else {
                     $oldQty = $purchase->quantity;
                     $newQty = $request->quantity ?? $oldQty;
-                    $delta  = $newQty - $oldQty;
+                    $delta = $newQty - $oldQty;
 
                     if ($delta > 0) {
                         $oldStationary?->increment('quantity', $delta);
@@ -569,7 +567,7 @@ class StationaryService
         $query = Stationary::where('sch_id', $schId)
             ->where('campus', $campus);
 
-        if (! blank($stationaryId)) {
+        if (filled($stationaryId)) {
             $query->where('id', $stationaryId);
         }
 

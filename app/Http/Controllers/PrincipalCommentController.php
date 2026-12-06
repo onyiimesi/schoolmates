@@ -8,6 +8,7 @@ use App\Models\PrincipalComment;
 use App\Models\Schools;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class PrincipalCommentController extends Controller
@@ -17,7 +18,7 @@ class PrincipalCommentController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -25,18 +26,18 @@ class PrincipalCommentController extends Controller
 
         $principal = PrincipalCommentResource::collection(
             PrincipalComment::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->get()
+                ->where('campus', $user->campus)
+                ->get()
         );
 
-        return $this->success($principal, "Principal comments");
+        return $this->success($principal, 'Principal comments');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(PrincipalCommentRequest $request)
     {
@@ -47,7 +48,7 @@ class PrincipalCommentController extends Controller
             ->firstOrFail();
 
         if ($user->designation_id !== 3) {
-            return $this->error(null, "You cannot perform this action", 403);
+            return $this->error(null, 'You cannot perform this action', 403);
         }
 
         $principal = PrincipalComment::create([
@@ -59,32 +60,32 @@ class PrincipalCommentController extends Controller
             'signature' => $user->signature,
         ]);
 
-        return $this->success($principal, "Principal comments");
+        return $this->success($principal, 'Principal comments');
     }
 
     /**
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(PrincipalComment $principalComment)
     {
         $comment = new PrincipalCommentResource($principalComment);
-        return $this->success($comment, "Principal comment");
+
+        return $this->success($comment, 'Principal comment');
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
         $request->validate([
-            'hos_comment' => 'required|string|max:500',
+            'hos_comment' => ['required', 'string', 'max:500'],
         ]);
 
         $principalComment = PrincipalComment::findOrFail($id);
@@ -93,20 +94,21 @@ class PrincipalCommentController extends Controller
             'hos_comment' => $request->hos_comment,
         ]);
 
-        return $this->success(null, "Principal comments updated successfully");
+        return $this->success(null, 'Principal comments updated successfully');
     }
 
     /**
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
         $principalComment = PrincipalComment::findOrFail($id);
 
         $principalComment->delete();
-        return $this->success(null, "Principal comments deleted successfully");
+
+        return $this->success(null, 'Principal comments deleted successfully');
     }
 }

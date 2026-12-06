@@ -6,7 +6,9 @@ use App\Http\Requests\StaffAttendanceRequest;
 use App\Http\Resources\StaffAttendanceResource;
 use App\Models\StaffAttendance;
 use App\Traits\HttpResponses;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class StaffAttendanceController extends Controller
@@ -16,26 +18,26 @@ class StaffAttendanceController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function index()
     {
         $user = Auth::user();
 
         $attend = StaffAttendance::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->paginate(25);
+            ->where('campus', $user->campus)
+            ->paginate(25);
 
         $staffatten = StaffAttendanceResource::collection($attend);
 
-        return $this->withPagination($staffatten, "Staff Attendance list");
+        return $this->withPagination($staffatten, 'Staff Attendance list');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * @param  Request  $request
+     * @return JsonResponse
      */
     public function store(StaffAttendanceRequest $request)
     {
@@ -44,13 +46,13 @@ class StaffAttendanceController extends Controller
 
         $data = StaffAttendance::updateOrCreate(
             [
-                'sch_id'   => $user->sch_id,
-                'campus'   => $user->campus,
+                'sch_id' => $user->sch_id,
+                'campus' => $user->campus,
                 'staff_id' => $request->staff_id,
-                'date_in'  => $request->date_in,
+                'date_in' => $request->date_in,
             ],
             [
-                'time_in'  => $request->time_in,
+                'time_in' => $request->time_in,
                 'time_out' => $request->time_out,
                 'date_out' => $request->date_out,
             ]
@@ -63,7 +65,7 @@ class StaffAttendanceController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -73,9 +75,8 @@ class StaffAttendanceController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -86,7 +87,7 @@ class StaffAttendanceController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

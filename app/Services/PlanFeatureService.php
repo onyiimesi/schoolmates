@@ -21,9 +21,13 @@ use App\Models\Schools;
 class PlanFeatureService
 {
     public const CODE_GLOBAL_FEATURE_DISABLED = 'GLOBAL_FEATURE_DISABLED';
+
     public const CODE_SCHOOL_FEATURE_DISABLED = 'SCHOOL_FEATURE_DISABLED';
+
     public const CODE_PLAN_FEATURE_DISABLED = 'PLAN_FEATURE_DISABLED';
+
     public const CODE_SCHOOL_NOT_FOUND = 'SCHOOL_NOT_FOUND';
+
     public const CODE_NOT_ALLOWED = 'FEATURE_DISABLED';
 
     /**
@@ -35,7 +39,7 @@ class PlanFeatureService
     {
         $school = Schools::with('plan.features')->where('sch_id', $schId)->first();
 
-        if (!$school) {
+        if (! $school) {
             return [
                 'allowed' => false,
                 'feature' => null,
@@ -48,18 +52,18 @@ class PlanFeatureService
         $feature = Feature::where('key', $featureKey)->first();
 
         // Unknown feature keys are not enforced (backward compatibility).
-        if (!$feature) {
+        if (! $feature) {
             return $this->allowed();
         }
 
         // 1. Global switch — off for ALL schools.
-        if (!$feature->is_active) {
+        if (! $feature->is_active) {
             return [
                 'allowed' => false,
                 'feature' => $feature,
                 'plan' => $school->plan?->name,
                 'code' => self::CODE_GLOBAL_FEATURE_DISABLED,
-                'reason' => "This feature has been disabled for all schools by the administrator.",
+                'reason' => 'This feature has been disabled for all schools by the administrator.',
             ];
         }
 
@@ -76,7 +80,7 @@ class PlanFeatureService
                     'feature' => $feature,
                     'plan' => $school->plan?->name,
                     'code' => self::CODE_SCHOOL_FEATURE_DISABLED,
-                    'reason' => "This feature has been disabled for your school by the administrator.",
+                    'reason' => 'This feature has been disabled for your school by the administrator.',
                 ];
         }
 
@@ -92,7 +96,7 @@ class PlanFeatureService
                         'feature' => $feature,
                         'plan' => $school->plan->name,
                         'code' => self::CODE_PLAN_FEATURE_DISABLED,
-                        'reason' => "This feature is not included in your current plan.",
+                        'reason' => 'This feature is not included in your current plan.',
                     ];
             }
         }
@@ -139,11 +143,11 @@ class PlanFeatureService
      */
     private function resolveForFeature(Feature $feature, ?Schools $school): bool
     {
-        if (!$school) {
+        if (! $school instanceof Schools) {
             return false;
         }
 
-        if (!$feature->is_active) {
+        if (! $feature->is_active) {
             return false;
         }
 

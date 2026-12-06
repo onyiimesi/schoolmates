@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class PaymentRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
@@ -25,6 +15,11 @@ class PaymentRequest extends FormRequest
     {
         return [
             'invoice_id' => ['required'],
+            'bank_id' => ['sometimes', 'nullable', 'integer'],
+            'period' => ['sometimes', 'string', 'max:255'],
+            'chart_account_id' => ['sometimes', 'nullable', 'integer'],
+            'term' => ['sometimes', 'string', 'max:255'],
+            'session' => ['sometimes', 'string', 'max:255'],
             'bank_name' => ['required', 'string', 'max:255'],
             'account_name' => ['required', 'string', 'max:255'],
             'student_id' => ['required'],

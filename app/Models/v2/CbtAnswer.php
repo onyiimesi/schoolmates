@@ -28,7 +28,7 @@ class CbtAnswer extends Model
         'mark_status',
         'submitted',
         'submitted_time',
-        'duration'
+        'duration',
     ];
 
     public function cbtquestion()

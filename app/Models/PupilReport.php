@@ -11,6 +11,6 @@ class PupilReport extends Model
 
     protected $fillable = [
         'name',
-        'score'
+        'score',
     ];
 }

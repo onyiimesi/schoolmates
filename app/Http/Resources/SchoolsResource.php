@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Models\Result;
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
 
@@ -11,8 +13,8 @@ class SchoolsResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request)
     {
@@ -34,17 +36,17 @@ class SchoolsResource extends JsonResource
         }
 
         return [
-            'id' => (string)$this->id,
+            'id' => (string) $this->id,
             'attributes' => [
-                'sch_id' => (string)$this->sch_id,
-                'schname' => (string)$this->schname,
-                'schaddr' => (string)$this->schaddr,
-                'schphone' => (string)$this->schphone,
-                'schemail' => (string)$this->schemail,
-                'schmotto' => (string)$this->schmotto,
-                'schwebsite' => (string)$this->schwebsite,
-                'schlogo' => (string)$this->schlogo,
-                'subscriptions' => $this->subscriptions ? $this->subscriptions->map(fn($subscription) => [
+                'sch_id' => (string) $this->sch_id,
+                'schname' => (string) $this->schname,
+                'schaddr' => (string) $this->schaddr,
+                'schphone' => (string) $this->schphone,
+                'schemail' => (string) $this->schemail,
+                'schmotto' => (string) $this->schmotto,
+                'schwebsite' => (string) $this->schwebsite,
+                'schlogo' => (string) $this->schlogo,
+                'subscriptions' => $this->subscriptions ? $this->subscriptions->map(fn ($subscription) => [
                     'id' => $subscription->id,
                     'term' => $subscription->term,
                     'session' => $subscription->session,
@@ -52,7 +54,7 @@ class SchoolsResource extends JsonResource
                     'ends_at' => $subscription->ends_at->toDateString(),
                     'amount' => $subscription->amount,
                     'status' => $subscription->status,
-                    'created_at' => $subscription->created_at->toDateString()
+                    'created_at' => $subscription->created_at->toDateString(),
                 ])->toArray() : [],
                 'current_subscription' => (object) [
                     'starts_at' => $this->activeSubscription ? $this->activeSubscription->starts_at->toDateString() : null,
@@ -68,7 +70,7 @@ class SchoolsResource extends JsonResource
                     'total_amount' => $subAmount,
                     'status' => $invoiceStatus,
                 ],
-            ]
+            ],
         ];
     }
 }

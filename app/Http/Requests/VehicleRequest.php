@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class VehicleRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
@@ -24,7 +14,7 @@ class VehicleRequest extends FormRequest
     public function rules()
     {
         return [
-            'type' => ['required', 'string',],
+            'type' => ['required', 'string'],
             'make' => ['required', 'string', 'max:255'],
             'number' => ['required', 'string', 'max:255'],
             'drivername' => ['required', 'string', 'max:255'],

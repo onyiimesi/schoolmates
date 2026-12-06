@@ -16,6 +16,9 @@ class Payment extends Model implements Auditable
         'campus',
         'term',
         'session',
+        'period',
+        'created_by',
+        'chart_account_id',
         'bank_id',
         'bank_name',
         'account_name',
@@ -27,7 +30,7 @@ class Payment extends Model implements Auditable
         'total_amount',
         'amount_due',
         'type',
-        'status'
+        'status',
     ];
 
     public function bank()

@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class BankRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
@@ -24,7 +14,7 @@ class BankRequest extends FormRequest
     public function rules()
     {
         return [
-            'bank_name' => ['required', 'string',],
+            'bank_name' => ['required', 'string'],
             'account_name' => ['required', 'string', 'max:255'],
             'opening_balance' => ['required', 'string', 'max:255'],
         ];

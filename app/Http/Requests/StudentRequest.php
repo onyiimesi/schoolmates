@@ -8,16 +8,6 @@ use Illuminate\Validation\Rules;
 class StudentRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
@@ -25,7 +15,7 @@ class StudentRequest extends FormRequest
     public function rules()
     {
         return [
-            'surname' => ['required', 'string',],
+            'surname' => ['required', 'string'],
             'firstname' => ['required', 'string', 'max:255'],
             'middlename' => ['nullable', 'string', 'max:255'],
             'email_address' => ['required', 'string', 'max:255'],
@@ -35,7 +25,7 @@ class StudentRequest extends FormRequest
             'session_admitted' => ['required', 'string', 'max:255'],
             'class' => ['required', 'string', 'max:255'],
             'present_class' => ['required', 'string', 'max:255'],
-            'status' => ['string', 'max:20']
+            'status' => ['string', 'max:20'],
         ];
     }
 }

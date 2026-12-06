@@ -4,30 +4,44 @@ namespace App\Http\Controllers;
 
 use App\Models\Expenses;
 use App\Models\Payment;
-use App\Traits\HttpResponses;
+use App\Services\Accounting\AccountingContextService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AccountBalanceController extends Controller
 {
-    use HttpResponses;
+    public function __construct(protected AccountingContextService $accountingContext) {}
 
-    public function account(): JsonResponse
+    public function account(Request $request): JsonResponse
     {
         $user = Auth::user();
+        $campus = $this->accountingContext->resolveListCampus($request, $user);
+        $context = $this->accountingContext->resolveContext($request, $campus);
 
-        $payment = Payment::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->sum('amount_paid');
+        $paymentQuery = Payment::where('sch_id', $user->sch_id)
+            ->when($campus !== null, fn ($query) => $query->where('campus', $campus));
+        $this->accountingContext->applyContext($paymentQuery, $context);
 
-        $expenses = Expenses::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->sum('amount');
+        $expenseQuery = Expenses::where('sch_id', $user->sch_id)
+            ->when($campus !== null, fn ($query) => $query->where('campus', $campus));
+        $this->accountingContext->applyContext($expenseQuery, $context);
 
-        $total = $payment - $expenses;
+        $received = (float) $paymentQuery->sum('amount_paid');
+        $expenses = (float) $expenseQuery->sum('amount');
 
-        return $this->success($total, 'Account Balance');
-
+        return response()->json([
+            'status' => true,
+            'message' => 'Account Balance',
+            'data' => $received - $expenses,
+            'meta' => [
+                'campus' => $campus,
+                'period' => $context['period'],
+                'term' => $context['term'],
+                'session' => $context['session'],
+                'received' => $received,
+                'expenses' => $expenses,
+            ],
+        ]);
     }
 }

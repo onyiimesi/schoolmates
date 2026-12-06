@@ -21,7 +21,7 @@ trait CummulativeResult
         // for the school plus the end-term exam contribute to a term total.
         $resultTypes = $this->getCumulativeResultTypes($user);
 
-        if (!empty($resultTypes)) {
+        if (! empty($resultTypes)) {
             $query->whereIn('result_type', $resultTypes);
         }
 
@@ -56,7 +56,7 @@ trait CummulativeResult
             default => [],
         };
 
-        if (empty($types)) {
+        if ($types === []) {
             return [];
         }
 
@@ -71,22 +71,20 @@ trait CummulativeResult
         foreach ($results as $result) {
             foreach ($result->studentScores as $score) {
                 $subjectKey = $this->normalizeSubject($score->subject);
-                if (!isset($subjects[$subjectKey])) {
-                    $subjects[$subjectKey] = [
-                        'subject' => $score->subject,
-                        'First Term' => 0,
-                        'Second Term' => 0,
-                        'Third Term' => 0,
-                        'Total Score' => 0,
-                        'Average Score' => 0,
-                        'Remark' => "",
-                        'Rank' => null,
-                        'Class Average' => null,
-                        'Highest' => null,
-                        'Lowest' => null,
-                        '_terms_recorded' => [],
-                    ];
-                }
+                $subjects[$subjectKey] ??= [
+                    'subject' => $score->subject,
+                    'First Term' => 0,
+                    'Second Term' => 0,
+                    'Third Term' => 0,
+                    'Total Score' => 0,
+                    'Average Score' => 0,
+                    'Remark' => '',
+                    'Rank' => null,
+                    'Class Average' => null,
+                    'Highest' => null,
+                    'Lowest' => null,
+                    '_terms_recorded' => [],
+                ];
             }
         }
 
@@ -123,7 +121,7 @@ trait CummulativeResult
 
         return [
             'totalStudents' => $totalStudents,
-            'totalStudentsAverage' => $totalStudentsAverage
+            'totalStudentsAverage' => $totalStudentsAverage,
         ];
     }
 
@@ -138,7 +136,7 @@ trait CummulativeResult
             $subject['Highest'] = is_null($subject['Highest']) ? $scoreValue : max($subject['Highest'], $scoreValue);
             $subject['Lowest'] = is_null($subject['Lowest']) ? $scoreValue : min($subject['Lowest'], $scoreValue);
 
-            if (!in_array($term, $subject['_terms_recorded'], true)) {
+            if (! in_array($term, $subject['_terms_recorded'], true)) {
                 $subject['_terms_recorded'][] = $term;
             }
         }
@@ -183,7 +181,7 @@ trait CummulativeResult
         $scores = [
             $subject['First Term'],
             $subject['Second Term'],
-            $subject['Third Term']
+            $subject['Third Term'],
         ];
 
         $scoreToCheck = max($scores);
@@ -215,13 +213,9 @@ trait CummulativeResult
                 $subjectKey = $this->normalizeSubject($score->subject);
                 $scoreValue = $score->score;
 
-                if (!isset($subjectScores[$subjectKey])) {
-                    $subjectScores[$subjectKey] = [];
-                }
+                $subjectScores[$subjectKey] ??= [];
 
-                if (!isset($subjectScores[$subjectKey][$studentId])) {
-                    $subjectScores[$subjectKey][$studentId] = 0;
-                }
+                $subjectScores[$subjectKey][$studentId] ??= 0;
 
                 $subjectScores[$subjectKey][$studentId] += $scoreValue;
             }

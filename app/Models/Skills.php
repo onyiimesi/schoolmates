@@ -15,7 +15,7 @@ class Skills extends Model implements Auditable
         'sch_id',
         'campus',
         'skill_type',
-        'attribute'
+        'attribute',
     ];
 
     protected $casts = [

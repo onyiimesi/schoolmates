@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\MaximumScoresResource;
 use App\Models\MaximunScores;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class MaximumScoresController extends Controller
@@ -15,34 +15,32 @@ class MaximumScoresController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
         $user = Auth::user();
 
         $data = MaximunScores::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->firstOrFail();
+            ->where('campus', $user->campus)
+            ->firstOrFail();
 
         return $this->success($data, 'Maximum Scores');
     }
 
-
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
         $user = Auth::user();
 
         $scores = MaximunScores::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)->first();
+            ->where('campus', $user->campus)->first();
 
-        if(empty($scores)){
+        if (empty($scores)) {
 
             MaximunScores::create([
                 'sch_id' => $user->sch_id,
@@ -52,17 +50,17 @@ class MaximumScoresController extends Controller
                 'second_assessment' => $request->second_assessment,
                 'has_two_assessment' => $request->has_two_assessment,
                 'exam' => $request->exam,
-                'total' => $request->total
+                'total' => $request->total,
             ]);
 
-        }else {
+        } else {
             $scores->update([
                 'midterm' => $request->midterm,
                 'first_assessment' => $request->first_assessment,
                 'second_assessment' => $request->second_assessment,
                 'has_two_assessment' => $request->has_two_assessment,
                 'exam' => $request->exam,
-                'total' => $request->total
+                'total' => $request->total,
             ]);
         }
 
@@ -73,7 +71,7 @@ class MaximumScoresController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -84,7 +82,7 @@ class MaximumScoresController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -94,9 +92,8 @@ class MaximumScoresController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -107,7 +104,7 @@ class MaximumScoresController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

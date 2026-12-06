@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('cbt_questions')) {
+        if (! Schema::hasTable('cbt_questions')) {
             Schema::create('cbt_questions', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('cbt_setting_id');

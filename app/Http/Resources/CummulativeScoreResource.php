@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CummulativeScoreResource extends JsonResource
@@ -9,8 +11,8 @@ class CummulativeScoreResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request)
     {
@@ -26,7 +28,7 @@ class CummulativeScoreResource extends JsonResource
             'Rank' => $this['Rank'],
             'Class Average' => $this['Class Average'],
             'Highest' => $this['Highest'],
-            'Lowest' => $this['Lowest']
+            'Lowest' => $this['Lowest'],
         ];
     }
 }

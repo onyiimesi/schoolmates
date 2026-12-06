@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CbtPerformance extends Model
 {
-    protected $table = "cbt_performances";
+    protected $table = 'cbt_performances';
 
     use HasFactory;
 
@@ -28,7 +28,7 @@ class CbtPerformance extends Model
         'correct_answer',
         'incorrect_answer',
         'total_answer',
-        'unattempted_question'
+        'unattempted_question',
     ];
 
     public function cbtresult()

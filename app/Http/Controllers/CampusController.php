@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Campus;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use App\Traits\HttpResponses;
-use Illuminate\Support\Facades\App;
 use App\Http\Requests\CampusRequest;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Resources\CampusResource;
+use App\Models\Campus;
+use App\Traits\HttpResponses;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class CampusController extends Controller
 {
@@ -18,7 +19,7 @@ class CampusController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -33,17 +34,17 @@ class CampusController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(CampusRequest $request)
     {
         $request->validated($request->all());
         $user = Auth::user();
 
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
-        if($request->image) {
+        if ($request->image) {
             $campusPath = uploadImage($request->image, 'campus', $cleanSchId);
         }
 
@@ -75,7 +76,7 @@ class CampusController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Campus $campus)
     {
@@ -87,15 +88,14 @@ class CampusController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Campus $campus)
     {
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $campus->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $campus->sch_id);
 
-        if($request->image) {
+        if ($request->image) {
             $fileId = $campus->file_id ?? null;
             $campusPath = uploadImage($request->image, 'campus', $cleanSchId, $fileId);
         }
@@ -127,7 +127,7 @@ class CampusController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Campus $campus)
     {
@@ -139,22 +139,20 @@ class CampusController extends Controller
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
         ]);
 
         $path = null;
 
-        if($request->hasFile('image')) {
+        if ($request->hasFile('image')) {
             $name = $request->input('name');
             $path = $request->file('image')->store("campus/{$name}", 'public');
 
-            if(App::environment(['production', 'staging'])) {
-                $res = response()->json(['image_path' => asset('public/storage/' . $path)], 200);
-            } else {
-                $res = response()->json(['image_path' => asset('storage/' . $path)], 200);
+            if (App::environment(['production', 'staging'])) {
+                return response()->json(['image_path' => asset('public/storage/'.$path)], 200);
             }
 
-            return $res;
+            return response()->json(['image_path' => asset('storage/'.$path)], 200);
         }
 
         return response()->json(['error' => 'No image uploaded'], 400);

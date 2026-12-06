@@ -19,7 +19,7 @@ class PreSchoolSubject extends Model implements Auditable
         'session',
         'subject',
         'topic',
-        'category'
+        'category',
     ];
 
     protected $casts = [

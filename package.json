@@ -1,14 +1,20 @@
 {
     "private": true,
+    "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "lint": "eslint resources/js",
+        "lint:fix": "eslint resources/js --fix"
     },
     "devDependencies": {
-        "axios": "^1.1.2",
-        "laravel-vite-plugin": "^0.7.2",
-        "lodash": "^4.17.19",
-        "postcss": "^8.1.14",
-        "vite": "^4.0.0"
+        "@eslint/js": "^10.0.1",
+        "axios": "^1.22.0",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0",
+        "laravel-vite-plugin": "^3.2.1",
+        "lodash": "^4.18.1",
+        "postcss": "^8.5.34",
+        "vite": "^8.4.1"
     }
 }

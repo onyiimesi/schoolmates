@@ -13,12 +13,12 @@ class GradingSystem extends Model implements Auditable
 
     protected $fillable = [
         'id',
-        'score_from', 
-        'score_to', 
-        'grade', 
+        'score_from',
+        'score_to',
+        'grade',
         'remark',
         'created_by',
         'sch_id',
-        'campus'
+        'campus',
     ];
 }

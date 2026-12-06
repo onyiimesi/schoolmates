@@ -7,16 +7,16 @@ use App\Models\AcademicSessions;
 use App\Models\Result;
 use App\Models\Stationary;
 use App\Models\Student;
+use App\Services\ImageKit\ImageKitService;
 use GuzzleHttp\Client;
-use Illuminate\Database\Events\QueryExecuted;
-use ImageKit\ImageKit;
-use Illuminate\Support\Str;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use App\Services\ImageKit\ImageKitService;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+use ImageKit\ImageKit;
 
-if (!function_exists('defer_email')) {
+if (! function_exists('defer_email')) {
     function defer_email($email, $action)
     {
         defer(function () use ($email, $action) {
@@ -25,30 +25,26 @@ if (!function_exists('defer_email')) {
     }
 }
 
-if (!function_exists('userAuth')) {
+if (! function_exists('userAuth')) {
     function userAuth()
     {
         return Auth::user();
     }
 }
 
-if (!function_exists('getLocation')) {
+if (! function_exists('getLocation')) {
     function getLocation($lat, $lon)
     {
-        $client = new Client();
+        $client = new Client;
 
         $response = $client->get("https://nominatim.openstreetmap.org/reverse?format=json&lat={$lat}&lon={$lon}");
         $data = json_decode($response->getBody(), true);
 
-        if (isset($data['display_name'])) {
-            return $data['display_name'];
-        } else {
-            return 'Location not found';
-        }
+        return $data['display_name'] ?? 'Location not found';
     }
 }
 
-if (!function_exists('getImageKit')) {
+if (! function_exists('getImageKit')) {
     function getImageKit()
     {
         return new ImageKit(
@@ -59,40 +55,40 @@ if (!function_exists('getImageKit')) {
     }
 }
 
-
-if (!function_exists('isDataImage')) {
+if (! function_exists('isDataImage')) {
     function isDataImage($payload): bool
     {
         return is_string($payload) && Str::startsWith($payload, 'data:image');
     }
 }
 
-if (!function_exists('mimeToExt')) {
+if (! function_exists('mimeToExt')) {
     function mimeToExt(string $mime): string
     {
         // e.g. image/jpeg -> jpg
         $type = strtolower(explode('/', $mime, 2)[1] ?? 'jpeg');
+
         return $type === 'jpeg' ? 'jpg' : $type;
     }
 }
 
-if (!function_exists('parseDataImage')) {
+if (! function_exists('parseDataImage')) {
     /**
      * @return array{mime:string, ext:string, base64:string}|null
      */
     function parseDataImage(string $payload): ?array
     {
-        if (!isDataImage($payload)) {
+        if (! isDataImage($payload)) {
             return null;
         }
 
         // Expect "data:image/<ext>;base64,<data>"
-        if (!preg_match('#^data:(image/[-+\w.]+);base64,#i', $payload, $m)) {
+        if (! preg_match('#^data:(image/[-+\w.]+);base64,#i', $payload, $m)) {
             return null;
         }
 
         $mime = $m[1];
-        $ext  = mimeToExt($mime);
+        $ext = mimeToExt($mime);
 
         // Split on the first comma only; guard missing comma
         $pos = strpos($payload, ',');
@@ -101,14 +97,14 @@ if (!function_exists('parseDataImage')) {
         }
 
         return [
-            'mime'   => $mime,
-            'ext'    => $ext,
+            'mime' => $mime,
+            'ext' => $ext,
             'base64' => substr($payload, $pos + 1),
         ];
     }
 }
 
-if (!function_exists('uploadImage')) {
+if (! function_exists('uploadImage')) {
     function uploadImage($file, $folder, $schId, $fileId = null): ?array
     {
         $result = null;
@@ -121,7 +117,7 @@ if (!function_exists('uploadImage')) {
             $parsed = parseDataImage($file);
 
             if ($parsed) {
-                $folderPath = time() . '.' . $parsed['ext'];
+                $folderPath = time().'.'.$parsed['ext'];
                 $payload = $file;
             }
         }
@@ -130,48 +126,48 @@ if (!function_exists('uploadImage')) {
         elseif ($file instanceof UploadedFile && $file->isValid()) {
             if (Str::startsWith($file->getMimeType(), 'image/')) {
                 $extension = $file->getClientOriginalExtension() ?: $file->extension();
-                $folderPath = time() . '.' . $extension;
-                $payload = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
+                $folderPath = time().'.'.$extension;
+                $payload = 'data:'.$file->getMimeType().';base64,'.base64_encode(file_get_contents($file->getRealPath()));
             }
         }
 
         // Process if valid
         if ($payload && $folderPath) {
-            $result = (new ImageKitService($payload, $folderPath, $folderName, $fileId))->run();
+            $result = new ImageKitService($payload, $folderPath, $folderName, $fileId)->run();
         }
 
         return $result;
     }
 }
 
-if (!function_exists('uploadSignature')) {
+if (! function_exists('uploadSignature')) {
     function uploadSignature($file, $folder, $schId, $fileId = null)
     {
         $parsed = is_string($file) ? parseDataImage($file) : null;
-        if (!$parsed) {
+        if (! $parsed) {
             return null;
         }
 
-        $file_name = uniqid() . '.' . $parsed['ext'];
+        $file_name = uniqid().'.'.$parsed['ext'];
         $folderPath = $file_name;
         $folderName = "{$folder}/{$schId}";
 
-        return (new ImageKitService($file, $folderPath, $folderName, $fileId))->run();
+        return new ImageKitService($file, $folderPath, $folderName, $fileId)->run();
     }
 }
 
-if (!function_exists('generateUniqueId')) {
+if (! function_exists('generateUniqueId')) {
     function generateUniqueId()
     {
         do {
-            $id = 'STA' . strtoupper(Str::random(8));
+            $id = 'STA'.strtoupper(Str::random(8));
         } while (Stationary::where('unique_id', $id)->exists());
 
         return $id;
     }
 }
 
-if (!function_exists('normalizeClassName')) {
+if (! function_exists('normalizeClassName')) {
     /**
      * Normalize a class name to the canonical DB format regardless of how it is sent.
      */
@@ -187,8 +183,8 @@ if (!function_exists('normalizeClassName')) {
         // then an optional suffix (e.g. "SS 1A" or "Year 6 Diamond").
         if (preg_match('/^([A-Z]+)\s*(\d+)\s*(.*)$/', $upper, $m)) {
             $letters = $m[1];           // e.g. "SS", "JSS", "YEAR"
-            $number  = $m[2];           // e.g. "1", "6"
-            $suffix  = trim($m[3]);     // e.g. "A", "DIAMOND"
+            $number = $m[2];           // e.g. "1", "6"
+            $suffix = trim($m[3]);     // e.g. "A", "DIAMOND"
 
             if ($suffix === '') {
                 return "{$letters} {$number}";
@@ -210,7 +206,7 @@ if (!function_exists('normalizeClassName')) {
     }
 }
 
-if (!function_exists('classNameLookupKey')) {
+if (! function_exists('classNameLookupKey')) {
     /**
      * Build a comparison key for class names so variants such as "SS 1",
      * "Ss1" and "ss 1" all resolve to the same value.
@@ -223,7 +219,7 @@ if (!function_exists('classNameLookupKey')) {
     }
 }
 
-if (!function_exists('currentAcademicSession')) {
+if (! function_exists('currentAcademicSession')) {
     /**
      * Resolve the session the school is currently operating in. The academic
      * period is the source of truth; older schools that have not set one yet
@@ -231,7 +227,7 @@ if (!function_exists('currentAcademicSession')) {
      */
     function currentAcademicSession($user): ?string
     {
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
@@ -262,7 +258,7 @@ if (!function_exists('currentAcademicSession')) {
     }
 }
 
-if (!function_exists('sameAcademicSession')) {
+if (! function_exists('sameAcademicSession')) {
     /**
      * Compare two session labels, ignoring whitespace and casing.
      */
@@ -280,12 +276,12 @@ if (!function_exists('sameAcademicSession')) {
     }
 }
 
-if (!function_exists('studentsWithResultsForClassSession')) {
+if (! function_exists('studentsWithResultsForClassSession')) {
     /**
      * Resolve a class cohort from result rows only. Students without a result
      * for the class, session and (optionally) term are excluded.
      *
-     * @return \Illuminate\Support\Collection<int, \App\Models\Student>
+     * @return Collection<int, Student>
      */
     function studentsWithResultsForClassSession(
         $user,
@@ -293,7 +289,7 @@ if (!function_exists('studentsWithResultsForClassSession')) {
         ?string $session,
         ?string $term = null,
     ) {
-        if (!$user || !$class || !$session) {
+        if (! $user || ! $class || ! $session) {
             return collect();
         }
 
@@ -335,7 +331,7 @@ if (!function_exists('studentsWithResultsForClassSession')) {
     }
 }
 
-if (!function_exists('studentsForClassSession')) {
+if (! function_exists('studentsForClassSession')) {
     /**
      * Resolve class membership for a session. A current session uses the live
      * roster plus students whose result rows belong to the class that session;
@@ -345,11 +341,11 @@ if (!function_exists('studentsForClassSession')) {
      * Current-class students stay first so callers that rely on the first row
      * keep their existing behaviour.
      *
-     * @return \Illuminate\Support\Collection<int, \App\Models\Student>
+     * @return Collection<int, Student>
      */
     function studentsForClassSession($user, ?string $class, ?string $session = null)
     {
-        if (!$user || !$class) {
+        if (! $user || ! $class) {
             return collect();
         }
 

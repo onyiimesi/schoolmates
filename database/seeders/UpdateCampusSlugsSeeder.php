@@ -3,9 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Campus;
-use Illuminate\Support\Str;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class UpdateCampusSlugsSeeder extends Seeder
 {
@@ -24,7 +23,7 @@ class UpdateCampusSlugsSeeder extends Seeder
             $originalSlug = $slug;
             $counter = 1;
             while (Campus::where('slug', $slug)->where('id', '!=', $campus->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter++;
+                $slug = $originalSlug.'-'.$counter++;
             }
 
             $campus->slug = $slug;
@@ -33,6 +32,6 @@ class UpdateCampusSlugsSeeder extends Seeder
             $this->command->info("Updated campus ID {$campus->id} with slug: {$slug}");
         }
 
-        $this->command->info("✅ Campus slug update complete.");
+        $this->command->info('✅ Campus slug update complete.');
     }
 }

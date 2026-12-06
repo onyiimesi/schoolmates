@@ -32,7 +32,7 @@ trait ResultTrait
         $data = ClassModel::with([
             'subjects' => function ($query) use ($request) {
                 $query->where('session', $request['session']);
-            }
+            },
         ])
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
@@ -110,7 +110,7 @@ trait ResultTrait
         foreach ($results as $result) {
             foreach ($result->studentScores as $score) {
                 $total += $score->score;
-                if ($studentSubjectCount && $result->period === "Second Half" && $score->score > 0) {
+                if ($studentSubjectCount && $result->period === 'Second Half' && $score->score > 0) {
                     $count++;
                 }
             }
@@ -183,7 +183,7 @@ trait ResultTrait
             $subjectScores = [];
 
             foreach ($result->studentScores as $score) {
-                if (!array_key_exists($score->subject, $subjectScores)) {
+                if (! array_key_exists($score->subject, $subjectScores)) {
                     $subjectScores[$score->subject] = $score->score;
                 }
             }
@@ -195,6 +195,7 @@ trait ResultTrait
         }
 
         $totalSubjects = count(array_unique($allSubjects)) * $studentCount;
+
         return ($totalSubjects > 0) ? $totalClassScores / $totalSubjects : 0;
     }
 
@@ -216,9 +217,7 @@ trait ResultTrait
         }
 
         $totalStudentSubjects = count(array_unique($uniqueStudentSubjects));
+
         return $totalStudentSubjects > 0 ? $totalStudentScores / $totalStudentSubjects : 0;
     }
 }
-
-
-

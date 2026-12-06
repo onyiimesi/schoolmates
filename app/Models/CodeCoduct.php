@@ -12,10 +12,10 @@ class CodeCoduct extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'rule', 
-        'description', 
-        'apply_to', 
+        'rule',
+        'description',
+        'apply_to',
         'sch_id',
-        'campus'
+        'campus',
     ];
 }

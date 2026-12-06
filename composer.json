@@ -9,24 +9,30 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "geoip2/geoip2": "^3.3",
-        "guzzlehttp/guzzle": "^7.10",
+        "geoip2/geoip2": "^3.5",
+        "guzzlehttp/guzzle": "^7.9",
         "imagekit/imagekit": "^4.0",
         "jenssegers/agent": "^2.6",
-        "laravel/framework": "^13.7",
-        "laravel/sanctum": "^4.3",
-        "laravel/tinker": "^3.0",
-        "maatwebsite/excel": "^3.1",
+        "laravel/framework": "^13.45",
+        "laravel/sanctum": "^4.5",
+        "laravel/tinker": "^3.2",
+        "maatwebsite/excel": "^4.0",
         "owen-it/laravel-auditing": "^14.0"
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.5",
         "fakerphp/faker": "^1.23.1",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.4",
         "laravel/pint": "^1.29",
         "laravel/sail": "^1.58.0",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.1",
+        "nunomaduro/essentials": "^1.2",
+        "pestphp/pest": "^5.3",
+        "pestphp/pest-plugin-laravel": "^5.0",
         "phpunit/phpunit": "^13.1.8",
+        "rector/rector": "^2.9",
         "spatie/laravel-ignition": "^2.11.0"
     },
     "autoload": {
@@ -57,6 +63,24 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
+        ],
+        "validate:composer": "composer validate --no-check-publish",
+        "audit:deps": "composer audit --locked --abandoned=report --no-interaction",
+        "test": "pest",
+        "analyse": "phpstan analyse --memory-limit=1G --no-progress",
+        "rector:check": "rector process --dry-run --no-progress-bar",
+        "rector:fix": "rector process --no-progress-bar",
+        "pint:check": "pint --test",
+        "pint:fix": "pint",
+        "essentials": "@php artisan config:show essentials",
+        "quality": [
+            "composer validate --no-check-publish",
+            "@audit:deps",
+            "@pint:check",
+            "@analyse",
+            "@rector:check",
+            "@essentials",
+            "@test"
         ]
     },
     "extra": {
@@ -72,6 +96,6 @@
             "pestphp/pest-plugin": true
         }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true
 }

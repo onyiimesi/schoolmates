@@ -16,7 +16,7 @@ class PromoteStudentController extends Controller
 
         $student = Student::find($request->id);
 
-        if(!$student){
+        if (! $student) {
             return $this->error('', 'Student does not exist', 400);
         }
 
@@ -27,8 +27,8 @@ class PromoteStudentController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Student Has Been Promoted',
+            'status' => 'true',
+            'message' => 'Student Has Been Promoted',
         ];
 
     }
@@ -39,13 +39,13 @@ class PromoteStudentController extends Controller
         $checkedStudents = $request->students;
 
         Student::whereIn('id', $checkedStudents)
-        ->update([
-            'present_class' => $selectedClass
-        ]);
+            ->update([
+                'present_class' => $selectedClass,
+            ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Students Has Been Promoted',
+            'status' => 'true',
+            'message' => 'Students Has Been Promoted',
         ];
     }
 }

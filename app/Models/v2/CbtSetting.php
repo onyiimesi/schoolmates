@@ -19,8 +19,6 @@ class CbtSetting extends Model
         'question_type',
         'instruction',
         'duration',
-        'mark'
+        'mark',
     ];
 }
-
-

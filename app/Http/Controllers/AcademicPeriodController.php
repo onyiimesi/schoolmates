@@ -12,22 +12,21 @@ class AcademicPeriodController extends Controller
 {
     use HttpResponses;
 
-    public function __construct(protected AcademicPeriodService $academicPeriodService)
-    {}
+    public function __construct(protected AcademicPeriodService $academicPeriodService) {}
 
     public function changePeriod(AcademicPeriodRequest $request): JsonResponse
     {
         return $this->academicPeriodService->changePeriod($request);
     }
 
-    public function getPeriod(): JsonResponse
+    public function getPeriod(Request $request): JsonResponse
     {
-        return $this->academicPeriodService->getPeriod();
+        return $this->academicPeriodService->getPeriod($request);
     }
 
-    public function getSessions(): JsonResponse
+    public function getSessions(Request $request): JsonResponse
     {
-        return $this->academicPeriodService->getSessions();
+        return $this->academicPeriodService->getSessions($request);
     }
 
     public function setCurrentAcademicPeriod(Request $request): JsonResponse
@@ -35,8 +34,8 @@ class AcademicPeriodController extends Controller
         return $this->academicPeriodService->setCurrentAcademicPeriod($request);
     }
 
-    public function getCurrentAcademicPeriod(): JsonResponse
+    public function getCurrentAcademicPeriod(Request $request): JsonResponse
     {
-        return $this->academicPeriodService->getCurrentAcademicPeriod();
+        return $this->academicPeriodService->getCurrentAcademicPeriod($request);
     }
 }

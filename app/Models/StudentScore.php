@@ -11,12 +11,11 @@ class StudentScore extends Model
 
     protected $fillable = [
         'subject',
-        'score'
+        'score',
     ];
 
     public function result()
     {
         return $this->belongsTo(Result::class);
     }
-
 }

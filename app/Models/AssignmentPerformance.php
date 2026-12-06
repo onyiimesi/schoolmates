@@ -21,7 +21,7 @@ class AssignmentPerformance extends Model
         'question_type',
         'total_mark',
         'percentage_score',
-        'week'
+        'week',
     ];
 
     public function subjectClass()

@@ -10,6 +10,7 @@ use App\Models\AcademicPeriod;
 use App\Models\Campus;
 use App\Models\Staff;
 use App\Traits\HttpResponses;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class StaffController extends Controller
@@ -19,7 +20,7 @@ class StaffController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function index(Request $request)
     {
@@ -30,11 +31,10 @@ class StaffController extends Controller
 
         $staff = Staff::with($this->staffEagerLoads($period))
             ->where('sch_id', $user->sch_id)
-            ->when($user->designation_id != 6, fn($query) => $query->where('campus', $user->campus))
+            ->when($user->designation_id != 6, fn ($query) => $query->where('campus', $user->campus))
             ->when(
                 $search,
-                fn($query) =>
-                $query->whereAny(
+                fn ($query) => $query->whereAny(
                     ['firstname', 'surname', 'email', 'username', 'class_assigned'],
                     'like',
                     "%{$search}%"
@@ -45,13 +45,13 @@ class StaffController extends Controller
 
         $staffCollection = StaffsResource::collection($staff);
 
-        return $this->withPagination($staffCollection, "Staff list");
+        return $this->withPagination($staffCollection, 'Staff list');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function store(StaffRequest $request)
     {
@@ -61,11 +61,11 @@ class StaffController extends Controller
             ->where('name', $request->campus)
             ->first();
 
-        if (!$campus) {
+        if (! $campus) {
             return $this->error(null, 'Campus does not exist', 404);
         }
 
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
         if ($request->image) {
             $imagePath = uploadImage($request->image, 'staff', $cleanSchId);
@@ -112,7 +112,7 @@ class StaffController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function show(Staff $staff)
     {
@@ -129,20 +129,19 @@ class StaffController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Request $request, Staff $staff)
     {
         $user = userAuth();
 
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
         $imagePath = uploadImage($request->image, 'staff', $cleanSchId, $staff->file_id);
         $signaturePath = uploadSignature($request->signature, 'signature', $cleanSchId, $staff->sig_id);
 
-        $type = !empty($request->teacher_type) ? $request->teacher_type : null;
+        $type = ! empty($request->teacher_type) ? $request->teacher_type : null;
 
         $campus = Campus::where('name', $request->campus)->first();
 
@@ -192,13 +191,13 @@ class StaffController extends Controller
             'school.pricing',
             'designation',
             'subjectTeachers' => function ($q) use ($period) {
-                if ($period) {
+                if ($period instanceof AcademicPeriod) {
                     $q->where('term', $period->term)
                         ->where('session', $period->session);
                 }
             },
             'subjectTeachers.subjects' => function ($q) use ($period) {
-                if ($period) {
+                if ($period instanceof AcademicPeriod) {
                     $q->where('term', $period->term)
                         ->where('session', $period->session);
                 }

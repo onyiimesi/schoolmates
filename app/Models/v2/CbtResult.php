@@ -27,11 +27,11 @@ class CbtResult extends Model
         'correct_answer',
         'incorrect_answer',
         'total_answer',
-        'unattempted_question'
+        'unattempted_question',
     ];
 
     protected $casts = [
-        'answer_score' => 'array'
+        'answer_score' => 'array',
     ];
 
     public function cbtanswer()

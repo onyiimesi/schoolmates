@@ -26,13 +26,13 @@ class PreSchoolSubjectController extends Controller
             'period' => $request->period,
             'term' => $request->term,
             'session' => $request->session,
-            'subject' => $request->subject
+            'subject' => $request->subject,
         ])->first();
 
-        if($subjects) {
+        if ($subjects) {
 
             $subjects->update([
-                'topic' => $request->topic
+                'topic' => $request->topic,
             ]);
 
             return $this->success(null, 'Updated Successfully');
@@ -62,7 +62,7 @@ class PreSchoolSubjectController extends Controller
                 'campus' => $user->campus,
                 'period' => $request->period,
                 'term' => $request->term,
-                'session' => $request->session
+                'session' => $request->session,
             ])->get()
         );
 
@@ -81,7 +81,7 @@ class PreSchoolSubjectController extends Controller
         return [
             'status' => 'success',
             'message' => '',
-            'data' => $subjects
+            'data' => $subjects,
         ];
     }
 
@@ -94,17 +94,17 @@ class PreSchoolSubjectController extends Controller
             ->where('id', $request->id)
             ->first();
 
-        if (!$subject) {
-            return $this->error(null, "Subject not found", 404);
+        if (! $subject) {
+            return $this->error(null, 'Subject not found', 404);
         }
 
         $subject->update([
             'subject' => $request->subject,
             'category' => $request->category,
-            'topic' => $request->topic
+            'topic' => $request->topic,
         ]);
 
-        return $this->success($subject, "Updated successfully");
+        return $this->success($subject, 'Updated successfully');
     }
 
     public function deleteSubject(Request $request)
@@ -130,12 +130,12 @@ class PreSchoolSubjectController extends Controller
             'period' => $request->period,
             'term' => $request->term,
             'session' => $request->session,
-            'class' => $request->class
+            'class' => $request->class,
         ])->first();
 
         if ($existingSubjectClass) {
             $existingSubjectClass->update([
-                'subjects' => $request->subjects
+                'subjects' => $request->subjects,
             ]);
 
             return $this->success(null, 'Subjects updated successfully.');
@@ -150,7 +150,7 @@ class PreSchoolSubjectController extends Controller
             'class_id' => $request->class_id,
             'class' => $request->class,
             'category' => $request->category,
-            'subjects' => $request->subjects
+            'subjects' => $request->subjects,
         ]);
 
         return $this->success(null, 'Subjects assigned successfully.', 201);

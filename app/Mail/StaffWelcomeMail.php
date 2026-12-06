@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -13,22 +12,17 @@ class StaffWelcomeMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $staff;
-
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($staff)
-    {
-        $this->staff = $staff;
-    }
+    public function __construct(public $staff) {}
 
     /**
      * Get the message envelope.
      *
-     * @return \Illuminate\Mail\Mailables\Envelope
+     * @return Envelope
      */
     public function envelope()
     {
@@ -40,7 +34,7 @@ class StaffWelcomeMail extends Mailable
     /**
      * Get the message content definition.
      *
-     * @return \Illuminate\Mail\Mailables\Content
+     * @return Content
      */
     public function content()
     {
