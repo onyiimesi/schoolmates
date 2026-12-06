@@ -13,22 +13,20 @@ class StudentAttendance extends Model implements Auditable
 
     protected $fillable = [
         'sch_id',
-        'campus', 
+        'campus',
         'student_id',
-        'admission_number', 
-        'student_fullname', 
-        'class', 
+        'admission_number',
+        'student_fullname',
+        'class',
         'period',
         'term',
         'session',
         'attendance_date',
         'status',
-        'data'
+        'data',
     ];
 
     protected $casts = [
         'data' => 'array',
     ];
-    
-
 }

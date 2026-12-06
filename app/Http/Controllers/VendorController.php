@@ -6,6 +6,7 @@ use App\Http\Requests\VendorRequest;
 use App\Http\Resources\VendorResource;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -14,7 +15,7 @@ class VendorController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -22,23 +23,22 @@ class VendorController extends Controller
 
         $ven = VendorResource::collection(
             Vendor::where('sch_id', $user->sch_id)
-            ->where('sch_id', $user->sch_id)
-            ->get()
+                ->where('sch_id', $user->sch_id)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'Vendors List',
-            'data' => $ven
+            'data' => $ven,
         ];
     }
-
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(VendorRequest $request)
     {
@@ -63,9 +63,9 @@ class VendorController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Vendor Added Successfully',
-            "data" => $vend
+            'status' => 'true',
+            'message' => 'Vendor Added Successfully',
+            'data' => $vend,
         ];
     }
 
@@ -73,7 +73,7 @@ class VendorController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -84,7 +84,7 @@ class VendorController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -94,9 +94,8 @@ class VendorController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -107,7 +106,7 @@ class VendorController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

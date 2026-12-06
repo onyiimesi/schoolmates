@@ -9,4 +9,3 @@ return [
         'your-api-key-here',
     ],
 ];
-

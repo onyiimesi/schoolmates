@@ -3,29 +3,21 @@
 namespace App\Imports;
 
 use App\Models\Student;
-use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\Importable;
+use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class StudentsImport implements
-ToModel,
-WithHeadingRow,
-WithValidation,
-WithBatchInserts,
-WithChunkReading
+class StudentsImport implements ToModel, WithBatchInserts, WithChunkReading, WithHeadingRow, WithValidation
 {
     use Importable;
-    /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
+
     public function rules(): array
     {
         return [
@@ -49,8 +41,8 @@ WithChunkReading
             '*.email_address' => ['required', 'string', 'max:255', 'unique:students,email_address'],
         ];
     }
-    
-    public function model(array $row)
+
+    public function model(array $row): ?Model
     {
         $user = Auth::user();
 
@@ -68,7 +60,7 @@ WithChunkReading
             'genotype' => $row['genotype'],
             'blood_group' => $row['blood_group'],
             'gender' => $row['gender'],
-            'dob' => \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['dob']),
+            'dob' => Date::excelToDateTimeObject($row['dob']),
             'nationality' => $row['nationality'],
             'state' => $row['state'],
             'session_admitted' => $row['session_admitted'],
@@ -81,7 +73,7 @@ WithChunkReading
             'phone_number' => $row['phone_number'],
             'email_address' => $row['email_address'],
             'status' => 'active',
-            'created_by' => $user->surname .' '. $user->firstname .' '. $user->middlename,
+            'created_by' => $user->surname.' '.$user->firstname.' '.$user->middlename,
         ]);
     }
 
@@ -94,6 +86,4 @@ WithChunkReading
     {
         return 1000;
     }
-
-    
 }

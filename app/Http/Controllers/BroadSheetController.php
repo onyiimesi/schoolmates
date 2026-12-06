@@ -61,12 +61,10 @@ class BroadSheetController extends Controller
                 'is_current_session' => $isCurrentSession,
                 'data' => $data,
                 'teacher' => $signatures
-                    ->map(function ($teacher) {
-                        return [
-                            'name' => "{$teacher->surname} {$teacher->firstname}",
-                            'signature' => $teacher->signature,
-                        ];
-                    })
+                    ->map(fn ($teacher) => [
+                        'name' => "{$teacher->surname} {$teacher->firstname}",
+                        'signature' => $teacher->signature,
+                    ])
                     ->toArray(),
             ],
             200,
@@ -93,12 +91,10 @@ class BroadSheetController extends Controller
         });
 
         $data = $entries
-            ->map(function (array $student, $studentId) use ($groupedResults) {
-                return $this->calculateStudentSummary(
-                    $groupedResults->get((string) $studentId, collect()),
-                    $student,
-                );
-            })
+            ->map(fn (array $student, $studentId) => $this->calculateStudentSummary(
+                $groupedResults->get((string) $studentId, collect()),
+                $student,
+            ))
             ->values();
 
         return $this->assignPositions($data)->toArray();
@@ -169,23 +165,18 @@ class BroadSheetController extends Controller
     private function buildSubjectScores($studentResults)
     {
         return $studentResults
-            ->flatMap(function ($result) {
+            ->flatMap(
                 // Use getRelation() to access the already-eager-loaded collection
                 // without triggering a lazy-load (silences N+1 static analysis warnings).
-                return $result->getRelation('studentScores')->map(function ($score) use ($result) {
-                    return [
-                        // getAttribute() makes it explicit this is a DB column, not a relation,
-                        // which silences false N+1 warnings from static analysers.
-                        'subject'     => $score->getAttribute('subject'),
-                        'period'      => $result->period,
-                        'result_type' => $result->result_type,
-                        'score'       => (int) $score->score,
-                    ];
-                });
-            })
-            ->groupBy(function ($score) {
-                return strtolower($score['subject']);
-            })
+                fn ($result) => $result->getRelation('studentScores')->map(fn ($score) => [
+                    // getAttribute() makes it explicit this is a DB column, not a relation,
+                    // which silences false N+1 warnings from static analysers.
+                    'subject' => $score->getAttribute('subject'),
+                    'period' => $result->period,
+                    'result_type' => $result->result_type,
+                    'score' => (int) $score->score,
+                ]))
+            ->groupBy(fn ($score) => strtolower($score['subject']))
             ->map(function ($subjectScores) {
                 $subjectName = $subjectScores->first()['subject'];
 
@@ -217,7 +208,7 @@ class BroadSheetController extends Controller
 
     private function calculateGrade($average)
     {
-        if ($this->gradingSystems === null) {
+        if (! $this->gradingSystems instanceof Collection) {
             $user = Auth::user();
 
             $this->gradingSystems = GradingSystem::where('sch_id', $user->sch_id)
@@ -229,10 +220,8 @@ class BroadSheetController extends Controller
 
         // The score columns are stored as strings, so compare them numerically
         // in PHP rather than relying on the database's string comparison.
-        $grade = $this->gradingSystems->first(function (GradingSystem $grading) use ($average) {
-            return $average >= (float) $grading->score_from
-                && $average <= (float) $grading->score_to;
-        });
+        $grade = $this->gradingSystems->first(fn (GradingSystem $grading) => $average >= (float) $grading->score_from
+            && $average <= (float) $grading->score_to);
 
         if ($grade) {
             return $grade->remark;

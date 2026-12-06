@@ -12,7 +12,7 @@ class FlipClassAssessmentAnswer extends Model
     use HasFactory;
 
     protected $fillable = [
-        'question_type', 'question', 'answer', 'subject_id', 'student_id', 'correct_answer', 'mark', 'sch_id', 'campus', 'session', 'period', 'term', 'flip_class_assessment_id', 'submitted', 'question_number', 'week', 'topic'
+        'question_type', 'question', 'answer', 'subject_id', 'student_id', 'correct_answer', 'mark', 'sch_id', 'campus', 'session', 'period', 'term', 'flip_class_assessment_id', 'submitted', 'question_number', 'week', 'topic',
     ];
 
     public function student()

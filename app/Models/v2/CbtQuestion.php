@@ -30,7 +30,7 @@ class CbtQuestion extends Model
         'question_number',
         'total_question',
         'teacher_id',
-        'status'
+        'status',
     ];
 
     public function cbtanswer()

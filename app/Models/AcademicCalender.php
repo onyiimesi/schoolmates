@@ -12,12 +12,12 @@ class AcademicCalender extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'title', 
-        'description', 
-        'file', 
-        'sch_id', 
-        'campus', 
-        'period', 
+        'title',
+        'description',
+        'file',
+        'sch_id',
+        'campus',
+        'period',
         'term',
         'session',
     ];

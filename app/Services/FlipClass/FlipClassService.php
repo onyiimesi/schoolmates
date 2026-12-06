@@ -2,26 +2,27 @@
 
 namespace App\Services\FlipClass;
 
-use App\Models\Staff;
-use App\Models\v2\FlipClass;
-use App\Traits\HttpResponses;
-use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use App\Models\v2\FlipClassAssessment;
-use App\Services\Upload\UploadService;
-use App\Services\ImageKit\DeleteService;
-use App\Models\v2\FlipClassAssessmentMark;
-use App\Http\Resources\v2\FlipClassResource;
-use App\Models\v2\FlipClassAssessmentAnswer;
-use App\Http\Resources\v2\FlipClassAssessmentObjResource;
 use App\Http\Resources\v2\FlipClassAssessmentAnswerResource;
 use App\Http\Resources\v2\FlipClassAssessmentMarkResource;
+use App\Http\Resources\v2\FlipClassAssessmentObjResource;
 use App\Http\Resources\v2\FlipClassAssessmentResultResource;
 use App\Http\Resources\v2\FlipClassAssessmentTheoryResource;
+use App\Http\Resources\v2\FlipClassResource;
+use App\Models\Staff;
+use App\Models\v2\FlipClass;
+use App\Models\v2\FlipClassAssessment;
+use App\Models\v2\FlipClassAssessmentAnswer;
+use App\Models\v2\FlipClassAssessmentMark;
 use App\Models\v2\FlipClassAssessmentPerformance;
 use App\Models\v2\FlipClassAssessmentResult;
+use App\Services\ImageKit\DeleteService;
+use App\Services\Upload\UploadService;
+use App\Traits\HttpResponses;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class FlipClassService extends Controller
 {
@@ -33,17 +34,17 @@ class FlipClassService extends Controller
             $auth = userAuth();
 
             $user = Staff::where('id', $request->staff_id)
-            ->where('sch_id', $auth->sch_id)
-            ->where('campus', $auth->campus)->first();
+                ->where('sch_id', $auth->sch_id)
+                ->where('campus', $auth->campus)->first();
 
-            if(!$user){
+            if (! $user) {
                 return $this->error(null, 'User does not exist', 400);
             }
 
-            $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+            $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
-            if($request->file) {
-                $data = (new UploadService($request->file, 'flipclass', $cleanSchId))->run();
+            if ($request->file) {
+                $data = new UploadService($request->file, 'flipclass', $cleanSchId)->run();
             }
 
             FlipClass::create([
@@ -61,12 +62,12 @@ class FlipClassService extends Controller
                 'file_name' => $request->file_name,
                 'file_id' => $data->file_id ?? $data['file_id'] ?? null,
                 'video_url' => $request->video_url,
-                'submitted_by' => $user->surname . ' '. $user->firstname . ' ' . $user->middlename,
+                'submitted_by' => $user->surname.' '.$user->firstname.' '.$user->middlename,
                 'date_submitted' => now(),
-                'status' => "inactive"
+                'status' => 'inactive',
             ]);
 
-            return $this->success(null, "Created successfully");
+            return $this->success(null, 'Created successfully');
 
         } catch (\Exception $e) {
             return $this->error(null, $e->getMessage(), 500);
@@ -77,7 +78,7 @@ class FlipClassService extends Controller
     {
         $auth = userAuth();
         $user = Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $data = FlipClass::where([
             'sch_id' => $user->sch_id,
@@ -90,14 +91,15 @@ class FlipClassService extends Controller
         ])->get();
 
         $data = FlipClassResource::collection($data);
-        return $this->success($data, "Lesson note");
+
+        return $this->success($data, 'Lesson note');
     }
 
     public function getOneFlipClass($request)
     {
         $auth = userAuth();
         $user = Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $data = FlipClass::where([
             'id' => $request->id,
@@ -107,33 +109,34 @@ class FlipClassService extends Controller
             'session' => $request->session,
             'class_id' => $request->class_id,
             'subject_id' => $request->subject_id,
-            'week' => $request->week
+            'week' => $request->week,
         ])->first();
 
-        if(!$data){
+        if (! $data) {
             return $this->error(null, 'Data not found!', 404);
         }
 
         $data = new FlipClassResource($data);
-        return $this->success($data, "Lesson note");
+
+        return $this->success($data, 'Lesson note');
     }
 
     public function editFlipClass($request, $id)
     {
         $auth = userAuth();
         $user = Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $flip = FlipClass::findOrFail($id);
 
-        if($request->file){
-            $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
-            $data = (new UploadService($request->file, 'flipclass', $cleanSchId, $flip))->run();
+        if ($request->file) {
+            $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
+            $data = new UploadService($request->file, 'flipclass', $cleanSchId, $flip)->run();
 
-        }else{
+        } else {
             $data = [
                 'url' => $flip->file,
-                'file_id' => $flip->file_id
+                'file_id' => $flip->file_id,
             ];
         }
 
@@ -145,66 +148,66 @@ class FlipClassService extends Controller
             'file_id' => $data->file_id ?? $data['file_id'] ?? null,
         ]);
 
-        return $this->success(null, "Updated successfully");
+        return $this->success(null, 'Updated successfully');
     }
 
     public function deleteFlipClass($id)
     {
         $auth = userAuth();
         $user = Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $flip = FlipClass::findOrFail($id);
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
-        if(App::environment('production')){
+        if (App::environment('production')) {
             $fileId = $flip->file_id;
-            (new DeleteService($fileId, null))->run();
+            new DeleteService($fileId, null)->run();
 
-        } elseif(App::environment(['staging', 'local'])){
+        } elseif (App::environment(['staging', 'local'])) {
             if ($flip->file) {
                 $filename = basename($flip->file);
-                $oldPath = public_path('flipclass/'. $cleanSchId .'/' . $filename);
+                $oldPath = public_path('flipclass/'.$cleanSchId.'/'.$filename);
                 if (file_exists($oldPath)) {
-                    unlink($oldPath);
+                    File::delete($oldPath);
                 }
             }
         }
 
         $flip->delete();
 
-        return $this->success(null, "Deleted successfully");
+        return $this->success(null, 'Deleted successfully');
     }
 
     public function approveFlipClass($id)
     {
         $auth = userAuth();
         Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $flip = FlipClass::findOrFail($id);
 
         $flip->update([
-            'status' => "active",
+            'status' => 'active',
             'date_approved' => now(),
         ]);
 
-        return $this->success(null, "Approved successfully");
+        return $this->success(null, 'Approved successfully');
     }
 
     public function unapproveFlipClass($id)
     {
         $auth = userAuth();
         Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $flip = FlipClass::findOrFail($id);
 
         $flip->update([
-            'status' => "inactive"
+            'status' => 'inactive',
         ]);
 
-        return $this->success(null, "Unapproved successfully");
+        return $this->success(null, 'Unapproved successfully');
     }
 
     public function addObjAssessment($request)
@@ -225,7 +228,7 @@ class FlipClassService extends Controller
                 'question_type' => $request->question_type,
                 'question' => $request->question,
                 'question_number' => $request->question_number,
-                'answer' =>  $request->answer,
+                'answer' => $request->answer,
                 'subject_id' => $request->subject_id,
                 'option1' => $request->option1,
                 'option2' => $request->option2,
@@ -281,12 +284,12 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assessment = FlipClassAssessment::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->findOrFail($id);
+            ->where('campus', $user->campus)
+            ->findOrFail($id);
 
-        if($request->type === "objective"){
+        if ($request->type === 'objective') {
             $assessments = new FlipClassAssessmentObjResource($assessment);
-        }else{
+        } else {
             $assessments = new FlipClassAssessmentTheoryResource($assessment);
         }
 
@@ -298,19 +301,19 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assessment = FlipClassAssessment::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('flip_class_id', $request->flip_class_id)
-        ->where('question_type', $request->type)
-        ->where('week', $request->week)
-        ->where('subject_id', $request->subject_id)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('flip_class_id', $request->flip_class_id)
+            ->where('question_type', $request->type)
+            ->where('week', $request->week)
+            ->where('subject_id', $request->subject_id)
+            ->get();
 
-        if($request->type === "objective"){
+        if ($request->type === 'objective') {
             $assessments = FlipClassAssessmentObjResource::collection($assessment);
-        }else{
+        } else {
             $assessments = FlipClassAssessmentTheoryResource::collection($assessment);
         }
 
@@ -325,7 +328,7 @@ class FlipClassService extends Controller
             'question' => $request->question,
             'question_number' => $request->question_number,
             'question_mark' => $request->question_mark,
-            'answer' =>  $request->answer,
+            'answer' => $request->answer,
             'option1' => $request->option1,
             'option2' => $request->option2,
             'option3' => $request->option3,
@@ -363,36 +366,36 @@ class FlipClassService extends Controller
     {
         $user = Auth::user();
         $assign = FlipClassAssessment::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->question_type)
-        ->where('week', $request->week)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->question_type)
+            ->where('week', $request->week)
+            ->get();
 
         if ($request->is_publish == 1) {
             $assign->each(function ($assignment) {
                 $assignment->update([
-                    'status' => 'published'
+                    'status' => 'published',
                 ]);
             });
         } else {
             $assign->each(function ($assignment) {
                 $assignment->update([
-                    'status' => 'unpublished'
+                    'status' => 'unpublished',
                 ]);
             });
         }
 
-        return $this->success(null, "Updated successfully!");
+        return $this->success(null, 'Updated successfully!');
     }
 
     public function objAnswer($request)
     {
         $user = Auth::user();
 
-        if($user->designation_id === 3){
+        if ($user->designation_id === 3) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
@@ -411,11 +414,11 @@ class FlipClassService extends Controller
                 'question' => $request->question,
                 'question_number' => $request->question_number,
                 'question_type' => $request->question_type,
-                'answer' =>  $request->answer,
-                'correct_answer' =>  $request->correct_answer,
-                'mark' => "not marked",
-                'submitted' =>  $request->submitted,
-                'week' => $request->week
+                'answer' => $request->answer,
+                'correct_answer' => $request->correct_answer,
+                'mark' => 'not marked',
+                'submitted' => $request->submitted,
+                'week' => $request->week,
             ]);
 
             return $this->success(null, 'Successful!');
@@ -429,7 +432,7 @@ class FlipClassService extends Controller
     {
         $user = Auth::user();
 
-        if($user->designation_id === 3){
+        if ($user->designation_id === 3) {
             return $this->error('', 'Unauthenticated', 401);
         }
 
@@ -448,11 +451,11 @@ class FlipClassService extends Controller
                 'question' => $request->question,
                 'question_number' => $request->question_number,
                 'question_type' => $request->question_type,
-                'answer' =>  $request->answer,
-                'correct_answer' =>  $request->correct_answer,
-                'mark' => "not marked",
-                'submitted' =>  $request->submitted,
-                'week' => $request->week
+                'answer' => $request->answer,
+                'correct_answer' => $request->correct_answer,
+                'mark' => 'not marked',
+                'submitted' => $request->submitted,
+                'week' => $request->week,
             ]);
 
             return $this->success(null, 'Successful!');
@@ -467,19 +470,19 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assign = FlipClassAssessmentAnswer::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->type)
-        ->where('week', $request->week)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->type)
+            ->where('week', $request->week)
+            ->get();
 
-        if($request->type === "objective"){
+        if ($request->type === 'objective') {
             $assigns = FlipClassAssessmentAnswerResource::collection($assign);
-        }elseif($request->type === "theory"){
+        } elseif ($request->type === 'theory') {
             $assigns = FlipClassAssessmentAnswerResource::collection($assign);
-        }else{
+        } else {
             $assigns = [];
         }
 
@@ -504,12 +507,12 @@ class FlipClassService extends Controller
                 'question' => $request->question,
                 'question_number' => $request->question_number,
                 'question_type' => $request->question_type,
-                'answer' =>  $request->answer,
-                'correct_answer' =>  $request->correct_answer,
-                'mark' => "marked",
-                'submitted' =>  $request->submitted,
-                'teacher_mark' =>  $request->teacher_mark,
-                'week' => $request->week
+                'answer' => $request->answer,
+                'correct_answer' => $request->correct_answer,
+                'mark' => 'marked',
+                'submitted' => $request->submitted,
+                'teacher_mark' => $request->teacher_mark,
+                'week' => $request->week,
             ]);
 
             return $this->success(null, 'Marked');
@@ -523,7 +526,7 @@ class FlipClassService extends Controller
     {
         $assign = FlipClassAssessmentMark::findOrFail($request->id);
 
-        if(!$assign){
+        if (! $assign) {
             return $this->error('', 'Not found!', 400);
         }
 
@@ -537,12 +540,12 @@ class FlipClassService extends Controller
             'question' => $request->question,
             'question_number' => $request->question_number,
             'question_type' => $request->question_type,
-            'answer' =>  $request->answer,
-            'correct_answer' =>  $request->correct_answer,
-            'mark' => "marked",
-            'submitted' =>  $request->submitted,
-            'teacher_mark' =>  $request->teacher_mark,
-            'week' => $request->week
+            'answer' => $request->answer,
+            'correct_answer' => $request->correct_answer,
+            'mark' => 'marked',
+            'submitted' => $request->submitted,
+            'teacher_mark' => $request->teacher_mark,
+            'week' => $request->week,
         ]);
 
         return $this->success(null, 'Updated');
@@ -553,14 +556,14 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assign = FlipClassAssessmentMark::with('flipClassAssessment')
-        ->where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->type)
-        ->where('week', $request->week)
-        ->get();
+            ->where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->type)
+            ->where('week', $request->week)
+            ->get();
 
         $assigns = FlipClassAssessmentMarkResource::collection($assign);
 
@@ -572,15 +575,15 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assign = FlipClassAssessmentMark::with('flipClassAssessment')
-        ->where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('student_id', $request->student_id)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->type)
-        ->where('week', $request->week)
-        ->get();
+            ->where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->where('student_id', $request->student_id)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->type)
+            ->where('week', $request->week)
+            ->get();
 
         $assigns = FlipClassAssessmentMarkResource::collection($assign);
 
@@ -593,7 +596,7 @@ class FlipClassService extends Controller
         $data = $request->json()->all();
 
         try {
-            DB::transaction(function () use($user, $data) {
+            DB::transaction(function () use ($user, $data) {
 
                 foreach ($data['result'] as $item) {
                     FlipClassAssessmentResult::updateOrCreate([
@@ -608,7 +611,7 @@ class FlipClassService extends Controller
                         'question_type' => $item['question_type'],
                         'total_mark' => $item['total_mark'],
                         'score' => $item['score'],
-                        'week' => $item['week']
+                        'week' => $item['week'],
                     ]);
                 }
 
@@ -625,7 +628,7 @@ class FlipClassService extends Controller
                     'question_type' => $performanceData['question_type'],
                     'total_mark' => $performanceData['total_mark'],
                     'percentage_score' => $performanceData['percentage_score'],
-                    'week' => $performanceData['week']
+                    'week' => $performanceData['week'],
                 ]);
 
             });
@@ -641,13 +644,13 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assign = FlipClassAssessmentResult::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->type)
-        ->where('week', $request->week)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->type)
+            ->where('week', $request->week)
+            ->get();
 
         $assigns = FlipClassAssessmentResultResource::collection($assign);
 
@@ -659,14 +662,14 @@ class FlipClassService extends Controller
         $user = Auth::user();
 
         $assign = FlipClassAssessmentResult::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->where('student_id', $request->student_id)
-        ->where('period', $request->period)
-        ->where('term', $request->term)
-        ->where('session', $request->session)
-        ->where('question_type', $request->type)
-        ->where('week', $request->week)
-        ->get();
+            ->where('campus', $user->campus)
+            ->where('student_id', $request->student_id)
+            ->where('period', $request->period)
+            ->where('term', $request->term)
+            ->where('session', $request->session)
+            ->where('question_type', $request->type)
+            ->where('week', $request->week)
+            ->get();
 
         $assigns = FlipClassAssessmentResultResource::collection($assign);
 
@@ -719,11 +722,9 @@ class FlipClassService extends Controller
             'term' => $term,
             'session' => $session,
             'subject_id' => $subjectId,
-            'students' => $studentsData
+            'students' => $studentsData,
         ];
 
-        return $this->success($data, "Performance Chart", 200);
+        return $this->success($data, 'Performance Chart', 200);
     }
 }
-
-

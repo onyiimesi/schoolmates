@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\GetCampusAction;
 use App\Http\Requests\ClassRequest;
 use App\Http\Resources\ClassResource;
-use App\Http\Resources\PreSchoolResource;
 use App\Models\AcademicPeriod;
 use App\Models\Campus;
 use App\Models\ClassModel;
@@ -13,6 +11,7 @@ use App\Models\PreSchool;
 use App\Models\Result;
 use App\Models\Staff;
 use App\Models\SubjectClass;
+use App\Services\Accounting\AccountingContextService;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +20,7 @@ class ClassController extends Controller
 {
     use HttpResponses;
 
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
 
@@ -36,7 +35,40 @@ class ClassController extends Controller
         $campus = $staff->getCampus();
 
         if (! $campus) {
-            return $this->error(null, 'Campus not found', 404);
+            // General accountants have no assigned campus. They may pass a
+            // campus filter, otherwise they get every class in the school.
+            $campusName = resolve(AccountingContextService::class)->resolveListCampus($request, $user);
+
+            $academicPeriod = $campusName
+                ? AcademicPeriod::where('sch_id', $user->sch_id)
+                    ->where('campus', $campusName)
+                    ->where('is_current_period', true)
+                    ->first()
+                : null;
+
+            $query = ClassModel::where('sch_id', $user->sch_id)
+                ->with([
+                    'classTeacher',
+                    'subjectTeachers' => function ($q) use ($academicPeriod) {
+                        if ($academicPeriod) {
+                            $q->where('term', $academicPeriod->term)
+                                ->where('session', $academicPeriod->session);
+                        }
+                    },
+                    'subjectTeachers.staff',
+                    'subjectTeachers.subjects' => function ($q) use ($academicPeriod) {
+                        if ($academicPeriod) {
+                            $q->where('term', $academicPeriod->term)
+                                ->where('session', $academicPeriod->session);
+                        }
+                    },
+                ])
+                ->when($campusName, fn ($q) => $q->where('campus', $campusName))
+                ->orderBy('campus')
+                ->orderBy('class_name')
+                ->get();
+
+            return $this->success(ClassResource::collection($query), 'Class List');
         }
 
         if (! $campus->is_preschool) {
@@ -51,14 +83,14 @@ class ClassController extends Controller
                     'subjectTeachers' => function ($q) use ($academicPeriod) {
                         if ($academicPeriod) {
                             $q->where('term', $academicPeriod->term)
-                            ->where('session', $academicPeriod->session);
+                                ->where('session', $academicPeriod->session);
                         }
                     },
                     'subjectTeachers.staff',
                     'subjectTeachers.subjects' => function ($q) use ($academicPeriod) {
                         if ($academicPeriod) {
                             $q->where('term', $academicPeriod->term)
-                            ->where('session', $academicPeriod->session);
+                                ->where('session', $academicPeriod->session);
                         }
                     },
                 ])
@@ -73,17 +105,15 @@ class ClassController extends Controller
                 ->where('campus', $campus->name)
                 ->get();
 
-            $classes = $classData->map(function ($class) {
-                return [
-                    'id' => (string)$class->id,
-                    'attributes' => [
-                        'campus' => (string)$class->campus,
-                        'class_name' => (string)$class->name,
-                        'teachers' => [],
-                        'subjects' => [],
-                    ]
-                ];
-            });
+            $classes = $classData->map(fn ($class) => [
+                'id' => (string) $class->id,
+                'attributes' => [
+                    'campus' => (string) $class->campus,
+                    'class_name' => (string) $class->name,
+                    'teachers' => [],
+                    'subjects' => [],
+                ],
+            ]);
         }
 
         return $this->success($classes, 'Class List');
@@ -92,7 +122,7 @@ class ClassController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      */
     public function store(ClassRequest $request)
     {
@@ -105,9 +135,9 @@ class ClassController extends Controller
 
         if (
             ClassModel::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->whereClass('class_name', $request->class_name)
-            ->exists()
+                ->where('campus', $user->campus)
+                ->whereClass('class_name', $request->class_name)
+                ->exists()
         ) {
             return $this->error(null, 'Class already exists', 409);
         }
@@ -117,7 +147,7 @@ class ClassController extends Controller
             'campus' => $campus->name,
             'class_name' => $request->class_name,
             'campus_type' => $campus->campus_type,
-            'sub_class' => $request->sub_class
+            'sub_class' => $request->sub_class,
         ]);
 
         return $this->success(null, 'Class Created Successfully');
@@ -126,22 +156,21 @@ class ClassController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      */
     public function update(Request $request, ClassModel $class)
     {
         $validated = $request->validate([
-            'class_name' => 'required|string|max:255',
+            'class_name' => ['required', 'string', 'max:255'],
         ]);
 
         $user = Auth::user();
 
         if (
             ClassModel::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->whereClass('class_name', $validated['class_name'])
-            ->exists()
+                ->where('campus', $user->campus)
+                ->whereClass('class_name', $validated['class_name'])
+                ->exists()
         ) {
             return $this->error(null, 'Class already exists', 409);
         }
@@ -151,7 +180,7 @@ class ClassController extends Controller
                 ->where('campus', $user->campus)
                 ->whereClass('class_name', $class->class_name)
                 ->update([
-                    'class_name' => $validated['class_name']
+                    'class_name' => $validated['class_name'],
                 ]);
         }
 

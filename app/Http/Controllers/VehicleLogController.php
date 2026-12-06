@@ -6,6 +6,7 @@ use App\Http\Requests\VehicleLogRequest;
 use App\Http\Resources\VehicleLogResource;
 use App\Models\VehicleLog;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class VehicleLogController extends Controller
@@ -13,7 +14,7 @@ class VehicleLogController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -21,22 +22,22 @@ class VehicleLogController extends Controller
 
         $vehiclelog = VehicleLogResource::collection(
             VehicleLog::where('sch_id', $user->sch_id)
-            ->where('sch_id', $user->sch_id)
-            ->get()
+                ->where('sch_id', $user->sch_id)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'Vehicle Log Review',
-            'data' => $vehiclelog
+            'data' => $vehiclelog,
         ];
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(VehicleLogRequest $request)
     {
@@ -57,9 +58,9 @@ class VehicleLogController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Added Successfully',
-            "data" => $vehiclelog
+            'status' => 'true',
+            'message' => 'Added Successfully',
+            'data' => $vehiclelog,
         ];
     }
 
@@ -67,7 +68,7 @@ class VehicleLogController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -78,7 +79,7 @@ class VehicleLogController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -88,9 +89,8 @@ class VehicleLogController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -101,7 +101,7 @@ class VehicleLogController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enum\StaffStatus;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\HasApiTokens;
@@ -76,10 +75,10 @@ class Student extends Authenticatable implements Auditable
         return Attribute::make(
             // Always return the canonical format (e.g. "SS 1", "JSS 2")
             // regardless of how the value is stored in the DB.
-            get: fn(?string $value) => normalizeClassName($value),
+            get: fn (?string $value) => normalizeClassName($value),
             // Store in canonical format so new/updated classes are consistent
             // and always match values in the results table.
-            set: fn(?string $value) => normalizeClassName($value),
+            set: fn (?string $value) => normalizeClassName($value),
         );
     }
 
@@ -103,7 +102,7 @@ class Student extends Authenticatable implements Auditable
         return Campus::where('name', $this->campus)->first() ?? null;
     }
 
-    public function getHosAttribute(): ?Staff
+    protected function getHosAttribute(): ?Staff
     {
         return Staff::select('id', 'surname', 'firstname', 'middlename', 'signature')
             ->where('sch_id', $this->sch_id)
@@ -113,19 +112,15 @@ class Student extends Authenticatable implements Auditable
             ->first() ?? null;
     }
 
-    public function isPreschool(): Attribute
+    protected function isPreschool(): Attribute
     {
         return Attribute::make(
-            get: function ($value) {
-                return in_array($value, [1, '1', true, 'true'], true)
-                    ? 'true'
-                    : 'false';
-            },
-            set: function ($value) {
-                return in_array($value, [1, '1', true, 'true'], true)
-                    ? 'true'
-                    : 'false';
-            }
+            get: fn ($value) => in_array($value, [1, '1', true, 'true'], true)
+                ? 'true'
+                : 'false',
+            set: fn ($value) => in_array($value, [1, '1', true, 'true'], true)
+                ? 'true'
+                : 'false'
         );
     }
 

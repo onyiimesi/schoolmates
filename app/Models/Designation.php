@@ -13,8 +13,8 @@ class Designation extends Model implements Auditable
 
     protected $fillable = [
 
-        'id', 
-        'designation_name'
-        
+        'id',
+        'designation_name',
+
     ];
 }

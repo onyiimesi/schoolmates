@@ -2,19 +2,18 @@
 
 namespace App\Http\Controllers\v2;
 
+use App\Actions\LessonNote\CreateLessonNoteAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\v2\LessonNoteRequest;
 use App\Services\LessonNote\LessonNoteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Actions\LessonNote\CreateLessonNoteAction;
 
 class LessonNoteController extends Controller
 {
     public function __construct(
         protected LessonNoteService $lessonNoteService
-    )
-    {}
+    ) {}
 
     public function addLesson(LessonNoteRequest $request, CreateLessonNoteAction $createLessonNoteAction): JsonResponse
     {

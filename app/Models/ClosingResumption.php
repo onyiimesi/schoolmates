@@ -17,6 +17,6 @@ class ClosingResumption extends Model implements Auditable
         'campus',
         'session',
         'session_ends',
-        'session_resumes'
+        'session_resumes',
     ];
 }

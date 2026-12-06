@@ -9,6 +9,7 @@ use App\Models\Subject;
 use App\Models\SubjectClass;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ class SubjectController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -27,19 +28,18 @@ class SubjectController extends Controller
 
         $data = SubjectResource::collection(
             Subject::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->get()
+                ->where('campus', $user->campus)
+                ->get()
         );
 
         return $this->success($data, 'Subjects');
     }
 
-
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(SubjectRequest $request)
     {
@@ -58,7 +58,7 @@ class SubjectController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Subject $subject)
     {
@@ -67,19 +67,17 @@ class SubjectController extends Controller
         return $this->success($subjects, 'Subjects');
     }
 
-
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Subject $subject)
     {
         $user = Auth::user();
 
-        $data = DB::transaction(function() use($user, $request, $subject) {
+        $data = DB::transaction(function () use ($user, $request, $subject) {
             SubjectClass::where('sch_id', $user->sch_id)
                 ->where('campus', $user->campus)
                 ->where('subject', $subject->subject)
@@ -106,23 +104,23 @@ class SubjectController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Subject $subject)
     {
         $user = Auth::user();
 
-        return DB::transaction(function () use($user, $subject) {
+        return DB::transaction(function () use ($user, $subject) {
             SubjectClass::where('sch_id', $user->sch_id)
                 ->where('campus', $user->campus)
                 ->where('subject', $subject->subject)
                 ->delete();
 
             StudentScore::where('subject', $subject->subject)
-            ->whereHas('result', function ($query) use ($user) {
-                $query->where('sch_id', $user->sch_id)
-                    ->where('campus', $user->campus);
-            })->delete();
+                ->whereHas('result', function ($query) use ($user) {
+                    $query->where('sch_id', $user->sch_id)
+                        ->where('campus', $user->campus);
+                })->delete();
 
             $subject->delete();
 

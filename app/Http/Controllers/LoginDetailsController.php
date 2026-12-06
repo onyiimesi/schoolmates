@@ -22,14 +22,13 @@ class LoginDetailsController extends Controller
 
         $students = Student::where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
-            ->when($search, fn($query) =>
-                $query->whereAny(
-                    ['firstname', 'surname', 'email_address', 'username', 'admission_number', 'present_class'],
-                    'like',
-                    "%{$search}%"
-                )
+            ->when($search, fn ($query) => $query->whereAny(
+                ['firstname', 'surname', 'email_address', 'username', 'admission_number', 'present_class'],
+                'like',
+                "%{$search}%"
             )
-            ->when($class, fn($query) => $query->whereClass('present_class', $class))
+            )
+            ->when($class, fn ($query) => $query->whereClass('present_class', $class))
             ->latest()
             ->paginate(25);
 
@@ -47,12 +46,11 @@ class LoginDetailsController extends Controller
         $staff = Staff::where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->whereNotIn('designation_id', $excludedDesignations)
-            ->when($search, fn($query) =>
-                $query->whereAny(
-                    ['firstname', 'surname', 'email', 'username', 'class_assigned'],
-                    'like',
-                    "%{$search}%"
-                )
+            ->when($search, fn ($query) => $query->whereAny(
+                ['firstname', 'surname', 'email', 'username', 'class_assigned'],
+                'like',
+                "%{$search}%"
+            )
             )
             ->latest()
             ->paginate(25);

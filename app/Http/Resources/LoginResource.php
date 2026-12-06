@@ -8,6 +8,8 @@ use App\Models\Result;
 use App\Models\SchoolPayment;
 use App\Models\Schools;
 use App\Services\PlanFeatureService;
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
 
@@ -16,8 +18,8 @@ class LoginResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request)
     {
@@ -27,9 +29,9 @@ class LoginResource extends JsonResource
             Pricing::where('id', $plan->pricing_id)->first() :
             Schools::with('pricing')->where('sch_id', $this->sch_id)->first();
 
-        $classid = ClassModel::where("sch_id", $this->sch_id)
-            ->where("campus", $this->campus)
-            ->whereClass("class_name", $this->class_assigned)
+        $classid = ClassModel::where('sch_id', $this->sch_id)
+            ->where('campus', $this->campus)
+            ->whereClass('class_name', $this->class_assigned)
             ->value('id');
 
         $baseQuery = Result::where('sch_id', $this->sch_id)
@@ -52,7 +54,7 @@ class LoginResource extends JsonResource
         $planInfo = null;
         $features = [];
         try {
-            $planFeatureService = app(PlanFeatureService::class);
+            $planFeatureService = resolve(PlanFeatureService::class);
             $features = $planFeatureService->schoolFeatures($this->sch_id);
             $planInfo = $this->school->plan ? [
                 'id' => $this->school->plan->id,
@@ -61,7 +63,7 @@ class LoginResource extends JsonResource
                 'description' => $this->school->plan->description,
                 'is_default' => (bool) $this->school->plan->is_default,
             ] : null;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Never break the login response because of plan resolution.
         }
 
@@ -87,9 +89,7 @@ class LoginResource extends JsonResource
             'signature' => (string) $this->signature,
             'is_preschool' => (string) $this->is_preschool,
             'status' => (string) $this->status,
-            'subjects' => $this->subjectTeachers?->flatMap(function ($item) {
-                return $item->subject;
-            }),
+            'subjects' => $this->subjectTeachers?->flatMap(fn ($item) => $item->subject),
             'plan' => (string) $getplan->plan ?? $getplan->pricing->plan,
             'plan_info' => $planInfo,
             'features' => $features,

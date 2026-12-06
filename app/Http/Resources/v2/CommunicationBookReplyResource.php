@@ -5,7 +5,7 @@ namespace App\Http\Resources\v2;
 use App\Models\v2\CommunicationBookReply;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 class CommunicationBookReplyResource extends JsonResource
 {
@@ -25,10 +25,10 @@ class CommunicationBookReplyResource extends JsonResource
         return [
             'communication_book' => [
                 'id' => $this->communicationBook->id,
-                'message' => (string)$this->communicationBook->message,
-                'pinned' => (string)$this->communicationBook->pinned,
-                'attachment' => (string)$this->communicationBook->file,
-                'date' => Carbon::parse($this->communicationBook->created_at)->format('d M Y h:i A')
+                'message' => (string) $this->communicationBook->message,
+                'pinned' => (string) $this->communicationBook->pinned,
+                'attachment' => (string) $this->communicationBook->file,
+                'date' => Date::parse($this->communicationBook->created_at)->format('d M Y h:i A'),
             ],
             'id' => $this->id,
             'communication_book_id' => $this->communication_book_id,
@@ -50,15 +50,15 @@ class CommunicationBookReplyResource extends JsonResource
                 'first_name' => $this->receiver?->firstname,
                 'last_name' => $this->receiver?->surname,
                 'email' => $this->receiver?->email_address,
-                'designation' => (int)$this->receiver?->designation_id,
+                'designation' => (int) $this->receiver?->designation_id,
             ],
-            'date' => Carbon::parse($this->created_at)->format('d M Y h:i A'),
+            'date' => Date::parse($this->created_at)->format('d M Y h:i A'),
         ];
     }
 
     private function updateRead($id)
     {
         CommunicationBookReply::where('communication_book_id', $id)
-            ->update(['status' => "read"]);
+            ->update(['status' => 'read']);
     }
 }

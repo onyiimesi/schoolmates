@@ -18,7 +18,7 @@ class SlowQueryMonitor
         // Capture the *caller* right before PDO executes
         DB::beforeExecuting(function (...$args) {
             // Older/L10 style: ($sql, $bindings, $conn)
-            if (!($args[0] instanceof Connection)) {
+            if (! ($args[0] instanceof Connection)) {
                 [$sql, $bindings, $conn] = $args;
             } else {
                 // Newer/L11 style: ($conn, &$sql, $bindings)
@@ -40,7 +40,7 @@ class SlowQueryMonitor
                 return;
             }
 
-            $key   = $this->queryKey($query->connectionName ?? 'default', $query->sql, $query->bindings);
+            $key = $this->queryKey($query->connectionName ?? 'default', $query->sql, $query->bindings);
             $frame = $this->frames[$key] ?? null;
             unset($this->frames[$key]); // avoid unbounded growth
 
@@ -50,37 +50,38 @@ class SlowQueryMonitor
 
             if (! $row) {
                 SlowQuery::create([
-                    'fingerprint'   => $fingerprint,
-                    'connection'    => $query->connectionName,
-                    'sql'           => $query->sql,
-                    'raw_sql'       => method_exists($query, 'toRawSql') ? $query->toRawSql() : $query->sql,
-                    'bindings'      => $query->bindings,
-                    'time'          => $query->time,
-                    'file'          => $frame['file'] ?? null,
-                    'line'          => $frame['line'] ?? null,
-                    'occurrences'   => 1,
+                    'fingerprint' => $fingerprint,
+                    'connection' => $query->connectionName,
+                    'sql' => $query->sql,
+                    'raw_sql' => method_exists($query, 'toRawSql') ? $query->toRawSql() : $query->sql,
+                    'bindings' => $query->bindings,
+                    'time' => $query->time,
+                    'file' => $frame['file'] ?? null,
+                    'line' => $frame['line'] ?? null,
+                    'occurrences' => 1,
                     'first_seen_at' => now(),
-                    'last_seen_at'  => now(),
-                    'max_time'      => $query->time,
-                    'avg_time'      => $query->time,
-                    'resolved'      => false,
+                    'last_seen_at' => now(),
+                    'max_time' => $query->time,
+                    'avg_time' => $query->time,
+                    'resolved' => false,
                 ]);
+
                 return;
             }
 
             $newCount = $row->occurrences + 1;
-            $newAvg   = (int) floor((($row->avg_time * $row->occurrences) + $query->time) / $newCount);
+            $newAvg = (int) floor((($row->avg_time * $row->occurrences) + $query->time) / $newCount);
 
             $row->update([
-                'raw_sql'      => method_exists($query, 'toRawSql') ? $query->toRawSql() : $row->raw_sql,
-                'bindings'     => $query->bindings,
-                'time'         => $query->time,
-                'line'         => $frame['line'] ?? $row->line,
-                'occurrences'  => $newCount,
+                'raw_sql' => method_exists($query, 'toRawSql') ? $query->toRawSql() : $row->raw_sql,
+                'bindings' => $query->bindings,
+                'time' => $query->time,
+                'line' => $frame['line'] ?? $row->line,
+                'occurrences' => $newCount,
                 'last_seen_at' => now(),
-                'max_time'     => max($row->max_time, $query->time),
-                'avg_time'     => $newAvg,
-                'resolved'     => false,
+                'max_time' => max($row->max_time, $query->time),
+                'avg_time' => $newAvg,
+                'resolved' => false,
             ]);
         });
     }
@@ -89,15 +90,17 @@ class SlowQueryMonitor
     {
         // Normalize SQL + bindings to match before/after phases
         $normSql = Str::of($sql)->lower()->replaceMatches('/\s+/', ' ')->trim()->toString();
-        $packed  = $conn.'|'.$normSql.'|'.sha1(serialize($bindings));
+        $packed = $conn.'|'.$normSql.'|'.sha1(serialize($bindings));
+
         return sha1($packed);
     }
 
     private function fingerprint(QueryExecuted $query, ?array $frame): string
     {
-        $sql  = Str::of($query->sql)->lower()->replaceMatches('/\s+/', ' ')->trim()->toString();
+        $sql = Str::of($query->sql)->lower()->replaceMatches('/\s+/', ' ')->trim()->toString();
         $conn = $query->connectionName ?? 'default';
         $file = $frame['file'] ?? 'unknown';
+
         return sha1($conn.'|'.$file.'|'.$sql);
     }
 
@@ -109,7 +112,7 @@ class SlowQueryMonitor
         $self = __FILE__;
 
         foreach ($trace as $f) {
-            if (!isset($f['file'])) {
+            if (! isset($f['file'])) {
                 continue;
             }
 

@@ -4,9 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicPeriod;
 use App\Models\Staff;
-use App\Models\StaffScanAttendance;
 use App\Traits\HttpResponses;
-use GeoIp2\Database\Reader;
 use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,25 +18,24 @@ class ScanAttendanceController extends Controller
     public function staffAttendance(Request $request)
     {
         try {
-            $agent = new Agent();
+            $agent = new Agent;
             $ipAddress = $request->ip();
-        
+
             if ($ipAddress == '127.0.0.1') {
                 $ipAddress = '8.8.8.8';
             }
 
-            $client = new Client();
+            $client = new Client;
             $response = $client->get("http://ip-api.com/json/{$ipAddress}");
-            $locationData = (object)json_decode($response->getBody(), true);
+            $locationData = (object) json_decode($response->getBody(), true);
 
-            //$address = getLocation($locationData->lat, $locationData->lon);
+            // $address = getLocation($locationData->lat, $locationData->lon);
 
             $user = Auth::user();
             $staff = Staff::findOrFail($user->id);
             $academicPeriod = AcademicPeriod::where('sch_id', $user->sch_id)
                 ->where('campus', $user->campus)
                 ->firstOrFail();
-
 
             DB::beginTransaction();
 
@@ -59,6 +56,7 @@ class ScanAttendanceController extends Controller
             ]);
 
             DB::commit();
+
             return $this->success(null, 'Successful!');
         } catch (\Throwable $th) {
             DB::rollBack();

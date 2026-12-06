@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    excludePaths:
+        - vendor/*
+        - storage/*
+        - bootstrap/cache/*
+        - public/build/*
+    tmpDir: storage/framework/cache/phpstan
+    reportUnmatchedIgnoredErrors: false

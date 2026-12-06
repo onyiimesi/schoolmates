@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('cbt_questions', 'class_id')) {
+        if (! Schema::hasColumn('cbt_questions', 'class_id')) {
             Schema::table('cbt_questions', function (Blueprint $table) {
                 $table->string('class_id')->after('session');
             });

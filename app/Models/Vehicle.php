@@ -12,11 +12,11 @@ class Vehicle extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'type', 
-        'make', 
-        'number', 
+        'type',
+        'make',
+        'number',
         'drivername',
         'sch_id',
-        'campus', 
+        'campus',
     ];
 }

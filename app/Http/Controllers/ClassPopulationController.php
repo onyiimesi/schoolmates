@@ -6,11 +6,10 @@ use App\Enum\StaffStatus;
 use App\Enum\StudentStatus;
 use App\Models\Staff;
 use App\Models\Student;
-use Illuminate\Http\Request;
 use App\Traits\HttpResponses;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class ClassPopulationController extends Controller
 {
@@ -25,7 +24,7 @@ class ClassPopulationController extends Controller
             ->where('campus', $staff->campus)
             ->count();
 
-        return $this->success($class, "Class population");
+        return $this->success($class, 'Class population');
     }
 
     public function getStudentPopulation()
@@ -33,7 +32,7 @@ class ClassPopulationController extends Controller
         $staff = Auth::user();
         $studentCount = Student::where('sch_id', $staff->sch_id)->count();
 
-        return $this->success($studentCount, "Total Student Population");
+        return $this->success($studentCount, 'Total Student Population');
     }
 
     public function getStaffPopulation()
@@ -41,7 +40,7 @@ class ClassPopulationController extends Controller
         $staff = Auth::user();
         $staffCount = Staff::where('sch_id', $staff->sch_id)->count();
 
-        return $this->success($staffCount, "Total Staff Population");
+        return $this->success($staffCount, 'Total Staff Population');
     }
 
     public function getTeacherPopulation()
@@ -52,7 +51,7 @@ class ClassPopulationController extends Controller
             ->where('sch_id', $staff->sch_id)
             ->count();
 
-        return $this->success($totalCount, "Total Teacher Population");
+        return $this->success($totalCount, 'Total Teacher Population');
     }
 
     public function getSchoolPopulation()
@@ -68,7 +67,7 @@ class ClassPopulationController extends Controller
                 ->groupBy('gender')
                 ->pluck('total', 'gender');
 
-            $staffTotal  = Staff::where('sch_id', $user->sch_id)
+            $staffTotal = Staff::where('sch_id', $user->sch_id)
                 ->where('status', StaffStatus::ACTIVE)
                 ->count();
 
@@ -78,7 +77,7 @@ class ClassPopulationController extends Controller
                 ->groupBy('gender')
                 ->pluck('total', 'gender');
 
-            $studentTotal  = Student::where('sch_id', $user->sch_id)
+            $studentTotal = Student::where('sch_id', $user->sch_id)
                 ->where('status', StudentStatus::ACTIVE)
                 ->count();
 
@@ -94,28 +93,28 @@ class ClassPopulationController extends Controller
                 ->where('designation_id', '4')
                 ->count();
 
-            $getCount = fn($counts, $key) => (int)($counts[$key] ?? 0);
+            $getCount = fn ($counts, $key) => (int) ($counts[$key] ?? 0);
 
             return [
                 'staffs' => [
-                    'male'   => $getCount($staffCounts, 'male'),
+                    'male' => $getCount($staffCounts, 'male'),
                     'female' => $getCount($staffCounts, 'female'),
-                    'total'  => $staffTotal
+                    'total' => $staffTotal,
                 ],
                 'students' => [
-                    'male'   => $getCount($studentCounts, 'male'),
+                    'male' => $getCount($studentCounts, 'male'),
                     'female' => $getCount($studentCounts, 'female'),
-                    'total'  => $studentTotal
+                    'total' => $studentTotal,
                 ],
                 'teachers' => [
-                    'male'   => $getCount($teacherCounts, 'male'),
+                    'male' => $getCount($teacherCounts, 'male'),
                     'female' => $getCount($teacherCounts, 'female'),
-                    'total'  => $teacherTotal
+                    'total' => $teacherTotal,
                 ],
-                'total_school_population' => $staffTotal + $studentTotal
+                'total_school_population' => $staffTotal + $studentTotal,
             ];
         });
 
-        return $this->success($data, "School population");
+        return $this->success($data, 'School population');
     }
 }

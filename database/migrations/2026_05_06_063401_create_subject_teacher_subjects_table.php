@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('term', 20);
             $table->string('session', 20);
             $table->string('subject_name', 100);
-            $table->integer('staff_id',);
+            $table->integer('staff_id');
             $table->integer('class_id');
             $table->timestamps();
 

@@ -11,6 +11,6 @@ class Abacus extends Model
 
     protected $fillable = [
         'result_id',
-        'name'
+        'name',
     ];
 }

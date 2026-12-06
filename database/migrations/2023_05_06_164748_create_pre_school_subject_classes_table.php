@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('pre_school_subject_classes')) {
+        if (! Schema::hasTable('pre_school_subject_classes')) {
             Schema::create('pre_school_subject_classes', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');

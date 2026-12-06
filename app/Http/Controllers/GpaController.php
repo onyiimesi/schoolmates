@@ -22,7 +22,7 @@ class GpaController extends Controller
             ->where('campus', $user->campus)
             ->get();
 
-        return $this->success($gpas, "GPA System");
+        return $this->success($gpas, 'GPA System');
     }
 
     /**
@@ -31,11 +31,11 @@ class GpaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'min_mark' => 'required',
-            'max_mark' => 'required',
-            'remark' => 'required|string|max:40',
-            'grade_point' => 'required',
-            'key_range' => 'required|string',
+            'min_mark' => ['required'],
+            'max_mark' => ['required'],
+            'remark' => ['required', 'string', 'max:40'],
+            'grade_point' => ['required'],
+            'key_range' => ['required', 'string'],
         ]);
 
         $user = userAuth();
@@ -50,7 +50,7 @@ class GpaController extends Controller
             'key_range' => $request->key_range,
         ]);
 
-        return $this->success(null, "Created Successfully", 201);
+        return $this->success(null, 'Created Successfully', 201);
     }
 
     /**
@@ -60,7 +60,7 @@ class GpaController extends Controller
     {
         $gpaDetails = $gpa->select('id', 'sch_id', 'campus', 'min_mark', 'max_mark', 'remark', 'grade_point', 'key_range')->first();
 
-        return $this->success($gpaDetails, "GPA details");
+        return $this->success($gpaDetails, 'GPA details');
     }
 
     /**
@@ -76,7 +76,7 @@ class GpaController extends Controller
             'key_range' => $request->key_range,
         ]);
 
-        return $this->success(null, "Updated Successfully");
+        return $this->success(null, 'Updated Successfully');
     }
 
     /**
@@ -86,6 +86,6 @@ class GpaController extends Controller
     {
         $gpa->delete();
 
-        return $this->success(null, "Deleted Successfully");
+        return $this->success(null, 'Deleted Successfully');
     }
 }

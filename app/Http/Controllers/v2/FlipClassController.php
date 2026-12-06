@@ -7,8 +7,8 @@ use App\Http\Requests\v2\FlipClassAssessmentRequest;
 use App\Http\Requests\v2\FlipClassAssessmentResultRequest;
 use App\Http\Requests\v2\FlipClassRequest;
 use App\Services\FlipClass\FlipClassService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class FlipClassController extends Controller
 {
@@ -97,7 +97,7 @@ class FlipClassController extends Controller
             'session' => ['required', 'string'],
             'question_type' => ['required', 'string'],
             'week' => ['required', 'string'],
-            'is_publish' => ['required', 'numeric', 'in:0,1']
+            'is_publish' => ['required', 'numeric', 'in:0,1'],
         ]);
 
         return $this->service->publish($request);

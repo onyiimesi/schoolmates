@@ -25,22 +25,22 @@ class StationarySaleResource extends JsonResource
                 'stationary_name' => $this->stationary?->name,
                 'date' => $this->date,
                 'quantity' => $this->quantity,
-                'created_at' => $this->created_at->toDateString()
+                'created_at' => $this->created_at->toDateString(),
             ],
             'relationships' => [
-                'class' => $this->whenLoaded('class', fn() => [
+                'class' => $this->whenLoaded('class', fn () => [
                     'id' => $this->class->id,
-                    'name' => $this->class->class_name
+                    'name' => $this->class->class_name,
                 ]),
-                'student' => $this->whenLoaded('student', fn() => [
+                'student' => $this->whenLoaded('student', fn () => [
                     'id' => $this->student->id,
                     'first_name' => $this->student->firstname,
                     'middle_name' => $this->student->middlename,
                     'last_name' => $this->student->surname,
                     'admission_number' => $this->student->admission_number,
-                    'present_class' => $this->student->present_class
-                ])
-            ]
+                    'present_class' => $this->student->present_class,
+                ]),
+            ],
         ];
     }
 }

@@ -3,31 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Actions\GenerateAdmissionNumber;
-use App\Models\Campus;
-use App\Models\Result;
-use App\Models\Pricing;
-use App\Models\Schools;
-use App\Models\Student;
 use App\Enum\StudentStatus;
-use Illuminate\Http\Request;
-use App\Models\SchoolPayment;
-use App\Traits\HttpResponses;
-use App\Mail\StudentWelcomeMail;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StudentRequest;
 use App\Http\Resources\StudentResource;
+use App\Mail\StudentWelcomeMail;
+use App\Models\Campus;
+use App\Models\Pricing;
+use App\Models\Result;
+use App\Models\SchoolPayment;
+use App\Models\Schools;
+use App\Models\Student;
+use App\Services\Accounting\AccountingContextService;
+use App\Traits\HttpResponses;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
     use HttpResponses;
 
-    private const string COUNT_MESSAGE = "Maximum count reached. Upgrade account to continue";
+    private const string COUNT_MESSAGE = 'Maximum count reached. Upgrade account to continue';
 
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function index(Request $request)
     {
@@ -35,15 +37,18 @@ class StudentController extends Controller
         $search = $request->query('search');
         $class = $request->query('class');
         $status = $request->query('status');
+        $accounting = resolve(AccountingContextService::class);
+        $campus = $accounting->isAccountingUser($user)
+            ? $accounting->resolveListCampus($request, $user)
+            : ((int) $user->designation_id === AccountingContextService::SUPER_ADMIN_DESIGNATION_ID ? null : $user->campus);
 
         $students = Student::where('sch_id', $user->sch_id)
-            ->when($user->designation_id != 6, fn($query) => $query->where('campus', $user->campus))
-            ->when($class, fn($query) => $query->whereClass('present_class', $class))
-            ->when($status, fn($query) => $query->where('status', $status))
+            ->when($campus !== null, fn ($query) => $query->where('campus', $campus))
+            ->when($class, fn ($query) => $query->whereClass('present_class', $class))
+            ->when($status, fn ($query) => $query->where('status', $status))
             ->when(
                 $search,
-                fn($query) =>
-                $query->whereAny(
+                fn ($query) => $query->whereAny(
                     ['firstname', 'surname', 'email_address', 'username', 'admission_number', 'present_class'],
                     'like',
                     "%{$search}%"
@@ -60,8 +65,8 @@ class StudentController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * @param  Request  $request
+     * @return JsonResponse
      */
     public function store(StudentRequest $request, GenerateAdmissionNumber $generateAdmissionNumber)
     {
@@ -97,7 +102,7 @@ class StudentController extends Controller
             ->firstOrFail();
 
         if ($request->image) {
-            $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+            $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
             $imagePath = uploadImage($request->image, 'student', $cleanSchId);
         }
 
@@ -146,24 +151,37 @@ class StudentController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function show(Student $student)
     {
+        $this->assertStudentVisible($student);
         $studentDetail = new StudentResource($student);
+
         return $this->success($studentDetail, 'Student Details');
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Request $request, Student $student)
     {
+        $this->assertStudentVisible($student);
+
         $user = Auth::user();
+        $accounting = resolve(AccountingContextService::class);
+        $assignedCampus = $accounting->assignedCampus($user);
+
+        if ($assignedCampus !== null && $request->filled('campus') && $request->campus !== $assignedCampus) {
+            return $this->error(null, 'You can only update students in your assigned campus.', 403);
+        }
+
+        if ($assignedCampus !== null) {
+            $request->merge(['campus' => $assignedCampus]);
+        }
 
         $school = Schools::where('sch_id', $user->sch_id)->first();
         $campus = Campus::where('sch_id', $user->sch_id)
@@ -179,7 +197,7 @@ class StudentController extends Controller
         ) {
             $error = [
                 'message' => 'Admission number cannot be modified because auto-generation is enabled for this school.',
-                'code' => 403
+                'code' => 403,
             ];
         } elseif (! $campus) {
             $error = ['message' => 'Campus not found', 'code' => 404];
@@ -189,7 +207,7 @@ class StudentController extends Controller
             return $this->error(null, $error['message'], $error['code']);
         }
 
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
         if ($request->image) {
             $imagePath = uploadImage($request->image, 'student', $cleanSchId, $user->file_id);
@@ -238,13 +256,29 @@ class StudentController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function destroy(Student $student)
     {
+        $this->assertStudentVisible($student);
         $student->delete();
 
         return $this->success(null, 'Student Deleted Successfully');
+    }
+
+    private function assertStudentVisible(Student $student): void
+    {
+        $user = Auth::user();
+        abort_unless((string) $student->sch_id === (string) $user->sch_id, 404, 'Student not found.');
+
+        $accounting = resolve(AccountingContextService::class);
+        $assignedCampus = $accounting->isAccountingUser($user)
+            ? $accounting->assignedCampus($user)
+            : ((int) $user->designation_id === AccountingContextService::SUPER_ADMIN_DESIGNATION_ID ? null : $user->campus);
+
+        if ($assignedCampus !== null && $student->campus !== $assignedCampus) {
+            abort(403, 'You can only access students in your assigned campus.');
+        }
     }
 
     private function handleCount($count, $getplan)
@@ -260,5 +294,7 @@ class StudentController extends Controller
         if ($count >= 1000 && $getplan->id == 3) {
             return $this->error(null, self::COUNT_MESSAGE, 400);
         }
+
+        return null;
     }
 }

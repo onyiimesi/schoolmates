@@ -11,6 +11,6 @@ class PsychomotorPerformance extends Model
 
     protected $fillable = [
         'name',
-        'score'
+        'score',
     ];
 }

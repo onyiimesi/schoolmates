@@ -3,11 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PreSchoolResultRequest;
-use App\Models\PreSchoolResultExtraCurricular;
 use App\Models\PreSchoolResult;
+use App\Models\PreSchoolResultExtraCurricular;
 use App\Models\Staff;
 use App\Traits\HttpResponses;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PreSchoolResultController extends Controller
@@ -34,15 +33,13 @@ class PreSchoolResultController extends Controller
             $this->handleExtraCurricularActivities($computedResult, $request->extra_curricular_activities);
 
             return $this->success(null, 'Computed Successfully', 201);
-        } else {
-            $updateData = $this->prepareResultData($teacher, $request, $hosId, $teacherDetails);
-            $existingResult->update($updateData);
-
-            $existingResult->preschoolresultextracurricular()->delete();
-            $this->handleExtraCurricularActivities($existingResult, $request->extra_curricular_activities);
-
-            return $this->success(null, 'Result Updated Successfully');
         }
+        $updateData = $this->prepareResultData($teacher, $request, $hosId, $teacherDetails);
+        $existingResult->update($updateData);
+        $existingResult->preschoolresultextracurricular()->delete();
+        $this->handleExtraCurricularActivities($existingResult, $request->extra_curricular_activities);
+
+        return $this->success(null, 'Result Updated Successfully');
     }
 
     private function getExistingResult($teacher, $request, $period)
@@ -53,9 +50,9 @@ class PreSchoolResultController extends Controller
             'student_id' => $request->student_id,
             'period' => $period,
             'term' => $request->term,
-            'session' => $request->session
+            'session' => $request->session,
         ])
-        ->first();
+            ->first();
     }
 
     private function getHOS($teacher)
@@ -64,14 +61,15 @@ class PreSchoolResultController extends Controller
             'sch_id' => $teacher->sch_id,
             'campus' => $teacher->campus,
             'designation_id' => 3,
-            'status' => 'Active'
+            'status' => 'Active',
         ])
-        ->first();
+            ->first();
     }
 
     private function getTeacherDetails($teacherId)
     {
         $teacher = Staff::find($teacherId);
+
         return [
             'fullname' => "{$teacher->surname} {$teacher->firstname}",
             'signature' => $teacher->teacher_signature,
@@ -101,7 +99,7 @@ class PreSchoolResultController extends Controller
             'teacher_signature' => $teacherDetails['signature'],
             'hos_comment' => $request->hos_comment,
             'hos_id' => $hosId->id ?? null,
-            'hos_fullname' => $hosId ? $hosId->surname . ' ' . $hosId->firstname : null,
+            'hos_fullname' => $hosId ? $hosId->surname.' '.$hosId->firstname : null,
             'hos_signature' => $hosId->signature ?? null,
             'status' => 'active',
         ];
@@ -114,5 +112,4 @@ class PreSchoolResultController extends Controller
             $result->preschoolresultextracurricular()->save($ext);
         }
     }
-
 }

@@ -11,9 +11,9 @@ use App\Models\ClassModel;
 use App\Models\StudentExcelImport;
 use App\Models\Subject;
 use App\Models\SubjectTeacher;
+use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Traits\HttpResponses;
 
 class SubjectByClassController extends Controller
 {
@@ -29,13 +29,13 @@ class SubjectByClassController extends Controller
             ->where('is_current_period', true)
             ->first();
 
-        if(! $academicPeriod) {
+        if (! $academicPeriod) {
             return $this->error(null, 'Current period has not been set.', 404);
         }
 
-        $subjects = ClassModel::with(['subjects' => function ($query) use($academicPeriod) {
-                $query->where('session', $academicPeriod->session);
-            }])
+        $subjects = ClassModel::with(['subjects' => function ($query) use ($academicPeriod) {
+            $query->where('session', $academicPeriod->session);
+        }])
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->whereClass('class_name', $request->class)
@@ -43,7 +43,7 @@ class SubjectByClassController extends Controller
 
         $data = SubjectClassResource::collection($subjects);
 
-        return $this->success($data, "Subjects");
+        return $this->success($data, 'Subjects');
     }
 
     public function subjectById(Request $request)
@@ -56,13 +56,13 @@ class SubjectByClassController extends Controller
             ->where('is_current_period', true)
             ->first();
 
-        if(! $academicPeriod) {
+        if (! $academicPeriod) {
             return $this->error(null, 'Current period has not been set.', 404);
         }
 
         $subjects = ClassModel::with(['subjects' => function ($query) use ($academicPeriod) {
-                $query->where('session', $academicPeriod->session);
-            }])
+            $query->where('session', $academicPeriod->session);
+        }])
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->where('id', $request->id)
@@ -70,7 +70,7 @@ class SubjectByClassController extends Controller
 
         $data = SubjectClassResource::collection($subjects);
 
-        return $this->success($data, "Subjects");
+        return $this->success($data, 'Subjects');
     }
 
     public function subjectByCampus()
@@ -98,7 +98,7 @@ class SubjectByClassController extends Controller
         //     return $this->success($subs, "Subjects");
         // }
 
-        if ($user->teacher_type === "subject teacher") {
+        if ($user->teacher_type === 'subject teacher') {
             return $this->getSubjectsForSubjectTeacher($user);
         }
 
@@ -116,13 +116,13 @@ class SubjectByClassController extends Controller
             'sch_id' => $user->sch_id,
             'campus' => $user->campus,
             'id' => $class->id,
-            'staff_id' => $user->id
+            'staff_id' => $user->id,
         ])
-        ->get();
+            ->get();
 
         $subjectResources = SubjectResource::collection($subjects);
 
-        return $this->success($subjectResources, "Subjects retrieved successfully.");
+        return $this->success($subjectResources, 'Subjects retrieved successfully.');
     }
 
     private function getSubjectsForOtherTeachers($user)
@@ -136,20 +136,20 @@ class SubjectByClassController extends Controller
             ->where([
                 'sch_id' => $user->sch_id,
                 'campus' => $user->campus,
-                'id' => $class->id
+                'id' => $class->id,
             ])
             ->get();
 
         $subjectResources = SubjectClassResultResource::collection($subjects);
 
-        return $this->success($subjectResources, "Subjects retrieved successfully.");
+        return $this->success($subjectResources, 'Subjects retrieved successfully.');
     }
 
     public function studentExcelImport()
     {
         $subject = StudentExcelImportResource::collection(StudentExcelImport::get());
 
-        return $this->success($subject, "Imported successfully.");
+        return $this->success($subject, 'Imported successfully.');
 
     }
 
@@ -157,7 +157,7 @@ class SubjectByClassController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->teacher_type == "subject teacher") {
+        if ($user->teacher_type == 'subject teacher') {
             $sub = SubjectTeacher::where('sch_id', $user->sch_id)
                 ->where('campus', $user->campus)
                 ->whereClass('class_name', $user->class_assigned)
@@ -173,24 +173,24 @@ class SubjectByClassController extends Controller
             $subs = SubjectClassResultResource::collection($subject);
         }
 
-        return $this->success($subs, "Subjects");
+        return $this->success($subs, 'Subjects');
     }
 
     public function subjectByStudent()
     {
         $user = Auth::user();
 
-        if($user->designation_id === 5){
+        if ($user->designation_id === 5) {
             return $this->error(null, 'Unauthenticated', 401);
         }
 
         $subject = SubjectResource::collection(
             Subject::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->whereClass('class_name', $user->present_class)
-            ->get()
+                ->where('campus', $user->campus)
+                ->whereClass('class_name', $user->present_class)
+                ->get()
         );
 
-        return $this->success($subject, "Student Subjects");
+        return $this->success($subject, 'Student Subjects');
     }
 }

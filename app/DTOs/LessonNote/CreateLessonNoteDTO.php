@@ -32,8 +32,7 @@ final readonly class CreateLessonNoteDTO
         public ?string $set_induction,
         public ?string $methodology,
         public ?string $teaching_aid,
-    )
-    {}
+    ) {}
 
     public function toArray(): array
     {

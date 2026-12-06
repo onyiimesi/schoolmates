@@ -6,6 +6,8 @@ use App\Enum\StaffStatus;
 use App\Models\PreSchoolResult;
 use App\Models\Staff;
 use App\Models\Student;
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,8 +16,8 @@ class PreSchoolResultResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request)
     {
@@ -44,38 +46,38 @@ class PreSchoolResultResource extends JsonResource
         ])->count();
 
         return [
-            'id' => (string)$this->id,
+            'id' => (string) $this->id,
             'attributes' => [
-                'student_id' => (string)$this->student_id,
-                'student_fullname' => (string)$this->student_fullname,
-                'student_image' => (string)$student->image,
-                'admission_number' => (string)$this->admission_number,
-                'class_name' => (string)$this->class_name,
-                'period' => (string)$this->period,
-                'term' => (string)$this->term,
-                'session' => (string)$this->session,
-                'school_opened' => (string)$this->school_opened,
-                'times_present' => (string)$this->times_present,
-                'times_absent' => (string)$this->times_absent,
+                'student_id' => (string) $this->student_id,
+                'student_fullname' => (string) $this->student_fullname,
+                'student_image' => (string) $student->image,
+                'admission_number' => (string) $this->admission_number,
+                'class_name' => (string) $this->class_name,
+                'period' => (string) $this->period,
+                'term' => (string) $this->term,
+                'session' => (string) $this->session,
+                'school_opened' => (string) $this->school_opened,
+                'times_present' => (string) $this->times_present,
+                'times_absent' => (string) $this->times_absent,
                 'total_no_in_class' => $totalStudentsInClass,
                 'evaluation_report' => $this->evaluation_report,
                 'cognitive_development' => $this->cognitive_development,
-                'extra_curricular_activities' => $this->preschoolresultextracurricular->map(fn($value) => [
-                    "name" => $value->name,
-                    "value" => $value->value
+                'extra_curricular_activities' => $this->preschoolresultextracurricular->map(fn ($value) => [
+                    'name' => $value->name,
+                    'value' => $value->value,
                 ])->toArray(),
-                'teacher_comment' => (string)$this->teacher_comment,
-                'teacher_id' => (string)$this->teacher_id,
-                'teachers' => $classTeachers->map(fn($teacher) => [
-                    "name" => "{$teacher->surname} {$teacher->firstname}",
-                    "signature" => $teacher->signature
+                'teacher_comment' => (string) $this->teacher_comment,
+                'teacher_id' => (string) $this->teacher_id,
+                'teachers' => $classTeachers->map(fn ($teacher) => [
+                    'name' => "{$teacher->surname} {$teacher->firstname}",
+                    'signature' => $teacher->signature,
                 ])->toArray(),
-                'hos_comment' => (string)$this->hos_comment,
-                'hos_id' => (string)$this->hos_id,
-                'hos_fullname' => (string)$this->hos_fullname,
+                'hos_comment' => (string) $this->hos_comment,
+                'hos_id' => (string) $this->hos_id,
+                'hos_fullname' => (string) $this->hos_fullname,
                 'hos_signature' => $headOfSchool?->signature,
-                'status' => (string)$this->status,
-            ]
+                'status' => (string) $this->status,
+            ],
         ];
     }
 }

@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PreSchoolSubjectClass extends Model
 {
     use HasFactory;
-
     use SoftDeletes;
 
     protected $fillable = [
@@ -21,7 +20,7 @@ class PreSchoolSubjectClass extends Model
         'class_id',
         'class',
         'category',
-        'subjects'
+        'subjects',
     ];
 
     protected $casts = [

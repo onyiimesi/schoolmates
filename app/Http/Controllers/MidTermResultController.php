@@ -13,20 +13,21 @@ class MidTermResultController extends Controller
 {
     use HttpResponses;
 
-    public function midterm(Request $request){
+    public function midterm(Request $request)
+    {
 
         $user = Auth::user();
 
         $search = Result::where([
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'student_id' => $request->student_id,
-                'period' => 'First Half',
-                'term' => $request->term,
-                'session' => $request->session,
-                'result_type' => 'midterm',
-                'status' => ResultStatus::RELEASED
-            ])
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'student_id' => $request->student_id,
+            'period' => 'First Half',
+            'term' => $request->term,
+            'session' => $request->session,
+            'result_type' => 'midterm',
+            'status' => ResultStatus::RELEASED,
+        ])
             ->get();
 
         $data = MidTermResultResource::collection($search);
@@ -34,19 +35,20 @@ class MidTermResultController extends Controller
         return $this->success($data, 'Mid term result');
     }
 
-    public function staffMidTerm(Request $request){
+    public function staffMidTerm(Request $request)
+    {
 
         $user = Auth::user();
 
         $search = Result::where([
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'student_id' => $request->student_id,
-                'period' => 'First Half',
-                'term' => $request->term,
-                'session' => $request->session,
-                'result_type' => 'midterm'
-            ])
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'student_id' => $request->student_id,
+            'period' => 'First Half',
+            'term' => $request->term,
+            'session' => $request->session,
+            'result_type' => 'midterm',
+        ])
             ->get();
 
         $data = MidTermResultResource::collection($search);
@@ -54,19 +56,20 @@ class MidTermResultController extends Controller
         return $this->success($data, 'Mid term result');
     }
 
-    public function first(Request $request){
+    public function first(Request $request)
+    {
 
         $user = Auth::user();
 
         $search = Result::where([
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'student_id' => $request->student_id,
-                'period' => 'First Half',
-                'term' => $request->term,
-                'session' => $request->session,
-                'result_type' => 'first_assesment',
-            ])
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'student_id' => $request->student_id,
+            'period' => 'First Half',
+            'term' => $request->term,
+            'session' => $request->session,
+            'result_type' => 'first_assesment',
+        ])
             ->get();
 
         $data = MidTermResultResource::collection($search);
@@ -74,19 +77,20 @@ class MidTermResultController extends Controller
         return $this->success($data, 'Result');
     }
 
-    public function second(Request $request){
+    public function second(Request $request)
+    {
 
         $user = Auth::user();
 
         $search = Result::where([
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'student_id' => $request->student_id,
-                'period' => 'First Half',
-                'term' => $request->term,
-                'session' => $request->session,
-                'result_type' => 'second_assesment',
-            ])
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'student_id' => $request->student_id,
+            'period' => 'First Half',
+            'term' => $request->term,
+            'session' => $request->session,
+            'result_type' => 'second_assesment',
+        ])
             ->get();
 
         $data = MidTermResultResource::collection($search);

@@ -2,18 +2,12 @@
 
 namespace App\Http\Requests\v2;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
 class AddStaffRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -31,7 +25,7 @@ class AddStaffRequest extends FormRequest
             'signature' => ['nullable', 'string'],
             'password' => ['required', 'string', Rules\Password::defaults()],
             'teacher_type' => [
-                Rule::requiredIf(fn() => $this->input('designation_id') == 4),
+                Rule::requiredIf(fn () => $this->input('designation_id') == 4),
                 'exclude_unless:designation_id,4',
                 'string',
                 Rule::in(['class teacher', 'subject teacher']),

@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('schools', 'auto_generate')) {
+        if (! Schema::hasColumn('schools', 'auto_generate')) {
             Schema::table('schools', function (Blueprint $table) {
-                $table->boolean('auto_generate')->after('pricing_id')->default(0);
+                $table->boolean('auto_generate')->default(0);
             });
         }
     }

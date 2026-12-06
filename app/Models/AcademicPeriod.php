@@ -21,6 +21,6 @@ class AcademicPeriod extends Model implements Auditable
     ];
 
     protected $casts = [
-        'is_current_period' => 'boolean'
+        'is_current_period' => 'boolean',
     ];
 }

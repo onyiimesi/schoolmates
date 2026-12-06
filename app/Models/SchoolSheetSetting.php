@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Arr;
 
 class SchoolSheetSetting extends Model
 {
@@ -13,7 +12,7 @@ class SchoolSheetSetting extends Model
         'campus',
         'period',
         'term',
-        'sheet_ids'
+        'sheet_ids',
     ];
 
     protected $casts = [
@@ -42,14 +41,12 @@ class SchoolSheetSetting extends Model
             $ids = collect($this->sheet_ids)->flatten()->toArray();
 
             return Sheet::whereIn('id', $ids)
-                    ->get()
-                    ->map(function ($section, $id) {
-                        return [
-                            'id' => $section->id,
-                            'section' => $section->section,
-                        ];
-                    })
-                    ->toArray();
+                ->get()
+                ->map(fn ($section, $id) => [
+                    'id' => $section->id,
+                    'section' => $section->section,
+                ])
+                ->toArray();
         });
     }
 
@@ -57,5 +54,4 @@ class SchoolSheetSetting extends Model
     {
         return $this->hasMany(Sheet::class, 'id', 'sheet_ids');
     }
-
 }

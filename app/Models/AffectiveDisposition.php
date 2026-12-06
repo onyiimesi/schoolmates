@@ -11,6 +11,6 @@ class AffectiveDisposition extends Model
 
     protected $fillable = [
         'name',
-        'score'
+        'score',
     ];
 }

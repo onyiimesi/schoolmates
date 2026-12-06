@@ -39,7 +39,7 @@ class SchoolsController extends Controller
         }
 
         $school->update([
-            'dos' => $request->dos
+            'dos' => $request->dos,
         ]);
 
         return $this->success(null, 'Added Successfully');
@@ -57,8 +57,8 @@ class SchoolsController extends Controller
 
         return $this->success([
             'attributes' => [
-                'dos' => $school->dos
-            ]
+                'dos' => $school->dos,
+            ],
         ], 'School detail');
     }
 

@@ -12,13 +12,13 @@ class MaximunScores extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'midterm', 
-        'exam', 
+        'midterm',
+        'exam',
         'total',
         'sch_id',
         'campus',
         'first_assessment',
         'second_assessment',
-        'has_two_assessment'
+        'has_two_assessment',
     ];
 }

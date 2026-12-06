@@ -20,7 +20,7 @@ class SchoolScoreSetting extends Model
         return $this->belongsTo(ScoreOption::class);
     }
 
-    public function scopeByCampus($query, $user)
+    protected function scopeByCampus($query, $user)
     {
         return $query->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus);

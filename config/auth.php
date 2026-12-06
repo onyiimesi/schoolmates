@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Staff;
+use App\Models\Student;
+use App\Models\User;
+
 return [
 
     /*
@@ -56,7 +60,7 @@ return [
             'driver' => 'session',
             'provider' => 'students',
         ],
-        
+
     ],
 
     /*
@@ -79,17 +83,17 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\User::class,
+            'model' => User::class,
         ],
 
         'staff' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Staff::class,
+            'model' => Staff::class,
         ],
 
         'students' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Student::class,
+            'model' => Student::class,
         ],
 
         // 'users' => [

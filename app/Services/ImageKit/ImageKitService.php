@@ -28,7 +28,7 @@ class ImageKitService
         $uploadFile = $imageKit->uploadFile([
             'file' => $this->file,
             'fileName' => $this->folderPath,
-            'folder' => $this->folderName
+            'folder' => $this->folderName,
         ]);
 
         $url = $uploadFile->result->url;
@@ -36,7 +36,7 @@ class ImageKitService
 
         return [
             'url' => $url,
-            'file_id' => $fileId
+            'file_id' => $fileId,
         ];
     }
 }

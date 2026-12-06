@@ -25,12 +25,12 @@ class StationaryResource extends JsonResource
                 'selling_price' => $this->selling_price,
                 'quantity' => $this->quantity,
                 'image' => $this->image,
-                'created_at' => $this->created_at->toDateString()
+                'created_at' => $this->created_at->toDateString(),
             ],
             'relationships' => [
                 'stationary_sales' => StationarySaleResource::collection($this->stationarySales),
                 'stationary_purchases' => StationaryPurchaseResource::collection($this->stationaryPurchases),
-            ]
+            ],
         ];
     }
 }

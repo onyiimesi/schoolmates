@@ -2,11 +2,9 @@
 
 namespace App\Http\Resources\v2;
 
-use App\Models\v2\CommunicationBookMessage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Date;
 
 class CommunicationBookResource extends JsonResource
 {
@@ -18,36 +16,36 @@ class CommunicationBookResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => (string)$this->id,
+            'id' => (string) $this->id,
             'attributes' => [
-                'sch_id' => (string)$this->sch_id,
-                'campus' => (string)$this->campus,
-                'period' => (string)$this->period,
-                'term' => (string)$this->term,
-                'session' => (string)$this->session,
-                'class_id' => (int)$this->class_id,
-                'sender_id' => (int)$this->sender_id,
-                'sender_type' => (string)$this->sender_type,
-                'subject' => (string)$this->subject,
-                'message' => (string)$this->message,
-                'pinned' => (string)$this->pinned,
-                'attachment' => (string)$this->file,
-                'file_name' => (string)$this->file_name,
-                'status' => (string)$this->status,
+                'sch_id' => (string) $this->sch_id,
+                'campus' => (string) $this->campus,
+                'period' => (string) $this->period,
+                'term' => (string) $this->term,
+                'session' => (string) $this->session,
+                'class_id' => (int) $this->class_id,
+                'sender_id' => (int) $this->sender_id,
+                'sender_type' => (string) $this->sender_type,
+                'subject' => (string) $this->subject,
+                'message' => (string) $this->message,
+                'pinned' => (string) $this->pinned,
+                'attachment' => (string) $this->file,
+                'file_name' => (string) $this->file_name,
+                'status' => (string) $this->status,
                 'date' => $this->formatDate($this->created_at),
                 'recipients' => $this->getRecipients(),
-            ]
+            ],
         ];
     }
 
     private function formatDate($date): string
     {
-        return Carbon::parse($date)->format('d M Y h:i A');
+        return Date::parse($date)->format('d M Y h:i A');
     }
 
     private function getSenderAttributes(): array
     {
-        if ($this->sender_type === "staff") {
+        if ($this->sender_type === 'staff') {
             return [
                 'campus' => $this->staff->campus,
                 'first_name' => $this->staff->firstname,
@@ -55,15 +53,15 @@ class CommunicationBookResource extends JsonResource
                 'email' => $this->staff->email,
                 'designation' => $this->staff->designation_id,
             ];
-        } else {
-            return [
-                'campus' => $this->student->campus,
-                'first_name' => $this->student->firstname,
-                'last_name' => $this->student->surname,
-                'email' => $this->student->email_address,
-                'designation' => $this->student->designation_id,
-            ];
         }
+
+        return [
+            'campus' => $this->student->campus,
+            'first_name' => $this->student->firstname,
+            'last_name' => $this->student->surname,
+            'email' => $this->student->email_address,
+            'designation' => $this->student->designation_id,
+        ];
     }
 
     private function getReceiverAttributes($message): array
@@ -74,7 +72,7 @@ class CommunicationBookResource extends JsonResource
             'read_at' => $message->updated_at,
         ];
 
-        if ($message->receiver_type === "student") {
+        if ($message->receiver_type === 'student') {
             return [
                 ...$data,
                 'campus' => $message->student->campus,
@@ -83,25 +81,23 @@ class CommunicationBookResource extends JsonResource
                 'email' => $message->student->email_address,
                 'designation' => $message->student->designation_id,
             ];
-        } else {
-            return [
-                ...$data,
-                'campus' => $message->staff->campus,
-                'first_name' => $message->staff->firstname,
-                'last_name' => $message->staff->surname,
-                'email' => $message->staff->email,
-                'designation' => $message->staff->designation_id,
-            ];
         }
+
+        return [
+            ...$data,
+            'campus' => $message->staff->campus,
+            'first_name' => $message->staff->firstname,
+            'last_name' => $message->staff->surname,
+            'email' => $message->staff->email,
+            'designation' => $message->staff->designation_id,
+        ];
     }
 
     private function getRecipients(): array
     {
-        return $this->messages->map(function ($message) {
-            return [
-                'sender' => $this->getSenderAttributes(),
-                'receivers' => $this->getReceiverAttributes($message),
-            ];
-        })->toArray();
+        return $this->messages->map(fn ($message) => [
+            'sender' => $this->getSenderAttributes(),
+            'receivers' => $this->getReceiverAttributes($message),
+        ])->toArray();
     }
 }

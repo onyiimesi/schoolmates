@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
+use App\Http\Resources\BusRoutingResource;
 use App\Models\AcademicPeriod;
+use App\Models\BusRouting;
 use App\Models\ClassModel;
 use App\Models\Student;
 use App\Models\SubjectTeacher;
-use App\Models\BusRouting;
-use App\Http\Resources\BusRoutingResource;
 use App\Traits\HttpResponses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -62,7 +62,7 @@ class GeneralService
             'subject' => $request->subjects,
         ];
 
-        if ($staff->teacher_type == "subject teacher") {
+        if ($staff->teacher_type == 'subject teacher') {
 
             $subjectTeacher = SubjectTeacher::where('staff_id', $staff->id)->first();
 
@@ -79,7 +79,7 @@ class GeneralService
             SubjectTeacher::create($data);
         }
 
-        return $this->success(null, "Assigned Successfully");
+        return $this->success(null, 'Assigned Successfully');
     }
 
     public function getVehicle(): JsonResponse
@@ -94,7 +94,7 @@ class GeneralService
                 ->get()
         );
 
-        return $this->success($data, "Your Assigned Bus");
+        return $this->success($data, 'Your Assigned Bus');
     }
 
     public function getVehicles(): JsonResponse
@@ -107,6 +107,6 @@ class GeneralService
                 ->get()
         );
 
-        return $this->success($data, "Assigned Bus");
+        return $this->success($data, 'Assigned Bus');
     }
 }

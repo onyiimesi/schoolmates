@@ -25,12 +25,15 @@ class Invoice extends Model implements Auditable
         'discount_amount',
         'term',
         'session',
+        'period',
         'invoice_no',
-        'due_date'
+        'due_date',
+        'created_by',
+        'chart_account_id',
     ];
 
     protected $casts = [
-        'feetype' => 'array'
+        'feetype' => 'array',
     ];
 
     public function payment()

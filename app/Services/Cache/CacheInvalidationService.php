@@ -3,7 +3,6 @@
 namespace App\Services\Cache;
 
 use Illuminate\Support\Facades\Cache;
-use App\Services\Cache\CacheWarmService;
 
 class CacheInvalidationService
 {

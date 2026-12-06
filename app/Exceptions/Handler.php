@@ -6,6 +6,7 @@ use App\Traits\HttpResponses;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\Log;
+use Psr\Log\LogLevel;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
@@ -16,7 +17,7 @@ class Handler extends ExceptionHandler
     /**
      * A list of exception types with their corresponding custom log levels.
      *
-     * @var array<class-string<\Throwable>, \Psr\Log\LogLevel::*>
+     * @var array<class-string<Throwable>, LogLevel::*>
      */
     protected $levels = [
         //
@@ -25,7 +26,7 @@ class Handler extends ExceptionHandler
     /**
      * A list of the exception types that are not reported.
      *
-     * @var array<int, class-string<\Throwable>>
+     * @var array<int, class-string<Throwable>>
      */
     protected $dontReport = [
         //
@@ -63,20 +64,18 @@ class Handler extends ExceptionHandler
 
         $this->renderable(function (NotFoundHttpException $e, $request) {
             if ($request->json()) {
-                return $this->error(null, "The requested data could not be found.", 404);
+                return $this->error(null, 'The requested data could not be found.', 404);
             }
             throw $e;
         });
 
-        $this->shouldRenderJsonWhen(function ($request) {
-            return $request->is('api/*') || $request->expectsJson();
-        });
+        $this->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
     }
 
     public function render($request, Throwable $exception)
     {
         if ($exception instanceof ThrottleRequestsException) {
-            return response()->json(['error' => "Too many attempts. Wait for a while and try again."], 429);
+            return response()->json(['error' => 'Too many attempts. Wait for a while and try again.'], 429);
         }
 
         return parent::render($request, $exception);

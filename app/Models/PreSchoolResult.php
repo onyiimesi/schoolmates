@@ -32,12 +32,12 @@ class PreSchoolResult extends Model implements Auditable
         'hos_id',
         'hos_fullname',
         'hos_signature',
-        'status'
+        'status',
     ];
 
     protected $casts = [
         'evaluation_report' => 'array',
-        'cognitive_development' => 'array'
+        'cognitive_development' => 'array',
     ];
 
     public function preschoolresultextracurricular()

@@ -7,7 +7,9 @@ use App\Http\Resources\StudentResource;
 use App\Models\Staff;
 use App\Models\Student;
 use App\Traits\HttpResponses;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
@@ -17,13 +19,13 @@ class ProfileController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function index()
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             return $this->error(null, 'Unauthenticated.', 401);
         }
 
@@ -43,8 +45,7 @@ class ProfileController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -55,7 +56,7 @@ class ProfileController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -65,9 +66,8 @@ class ProfileController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Request $request)
     {
@@ -139,13 +139,13 @@ class ProfileController extends Controller
 
         $updatedUser = $designationId === 7
             ? Student::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->where('username', $user->username)
-            ->first()
+                ->where('campus', $user->campus)
+                ->where('username', $user->username)
+                ->first()
             : Staff::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->where('username', $user->username)
-            ->first();
+                ->where('campus', $user->campus)
+                ->where('username', $user->username)
+                ->first();
 
         return $this->success($updatedUser, 'Profile updated successfully');
     }
@@ -154,7 +154,7 @@ class ProfileController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {
@@ -163,7 +163,8 @@ class ProfileController extends Controller
 
     private function handleImagekitUpload($file, $user, $fileId, $folder)
     {
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
+
         return uploadImage($file, $folder, $cleanSchId, $fileId);
     }
 }

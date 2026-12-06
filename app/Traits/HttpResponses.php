@@ -12,7 +12,7 @@ trait HttpResponses
         return new JsonResponse([
             'status' => true,
             'message' => $message,
-            'data' => $data
+            'data' => $data,
         ], $code);
     }
 
@@ -21,7 +21,7 @@ trait HttpResponses
         return new JsonResponse([
             'status' => false,
             'message' => $message,
-            'data' => $data
+            'data' => $data,
         ], $code);
     }
 

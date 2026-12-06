@@ -13,7 +13,7 @@ class TransferFunds extends Model implements Auditable
 
     protected $fillable = [
         'sch_id',
-        'campus', 
+        'campus',
         'from',
         'to',
         'amount',

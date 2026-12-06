@@ -11,13 +11,11 @@ class PlanController extends Controller
 {
     use HttpResponses;
 
-    public function __construct(private PlanFeatureService $features)
-    {
-    }
+    public function __construct(private PlanFeatureService $features) {}
 
     public function plan(Request $request)
     {
-        $schId = $request->input('sch_id');
+        $schId = $request->input('sch_id') ?? $request->user()?->sch_id;
 
         if (! $schId) {
             return $this->error(null, 'sch_id is required', 422);
@@ -49,7 +47,7 @@ class PlanController extends Controller
 
     public function features(Request $request)
     {
-        $schId = $request->input('sch_id');
+        $schId = $request->input('sch_id') ?? $request->user()?->sch_id;
 
         if (! $schId) {
             return $this->error(null, 'sch_id is required', 422);

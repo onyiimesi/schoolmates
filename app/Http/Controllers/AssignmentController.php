@@ -5,11 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssignmentPublishRequest;
 use App\Http\Requests\AssignmentResultRequest;
 use App\Http\Requests\CreateObjectiveRequest;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Services\AssignmentService;
 use App\Traits\HttpResponses;
 use Illuminate\Http\JsonResponse;
-use App\Services\AssignmentService;
+use Illuminate\Http\Request;
 
 class AssignmentController extends Controller
 {
@@ -18,25 +17,27 @@ class AssignmentController extends Controller
     public function __construct(
         protected AssignmentService $assignmentService
     ) {}
+
     public function objective(CreateObjectiveRequest $request): JsonResponse
     {
         return $this->assignmentService->objective($request);
     }
+
     public function theory(Request $request): JsonResponse
     {
         $request->validate([
-            '*.period' => 'required|string',
-            '*.term' => 'required|string',
-            '*.session' => 'required|string',
-            '*.question_type' => 'required|string',
-            '*.question' => 'required|string',
-            '*.question_number' => 'required|integer',
-            '*.answer' => 'required|string',
-            '*.subject_id' => 'required|integer',
-            '*.total_question' => 'required|integer',
-            '*.question_mark' => 'required|integer',
-            '*.total_mark' => 'required|integer',
-            '*.week' => 'required|string'
+            '*.period' => ['required', 'string'],
+            '*.term' => ['required', 'string'],
+            '*.session' => ['required', 'string'],
+            '*.question_type' => ['required', 'string'],
+            '*.question' => ['required', 'string'],
+            '*.question_number' => ['required', 'integer'],
+            '*.answer' => ['required', 'string'],
+            '*.subject_id' => ['required', 'integer'],
+            '*.total_question' => ['required', 'integer'],
+            '*.question_mark' => ['required', 'integer'],
+            '*.total_mark' => ['required', 'integer'],
+            '*.week' => ['required', 'string'],
         ]);
 
         return $this->assignmentService->theory($request);

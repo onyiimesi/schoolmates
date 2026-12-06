@@ -75,14 +75,14 @@ trait ResultBase
     protected function validateRequest($request)
     {
         if ($request->period !== PeriodicName::SECONDHALF) {
-            return $this->error(null, "Bad Request", 400);
+            return $this->error(null, 'Bad Request', 400);
         }
 
         // Only check HOS if no comment was provided directly
         if (empty($request->hos_comment)) {
             $hos = Staff::find($request->hos_id);
-            if (!$hos) {
-                return $this->error(null, "HOS needs to add comments", 400);
+            if (! $hos) {
+                return $this->error(null, 'HOS needs to add comments', 400);
             }
         }
     }
@@ -100,12 +100,12 @@ trait ResultBase
 
     protected function handleNewResult($request, $teacher, $hos)
     {
-        if ($teacher->teacher_type === "subject teacher") {
+        if ($teacher->teacher_type === 'subject teacher') {
             $result = Result::createOne($teacher, $request, $hos);
             $this->saveStudentScores($result, $request->results);
         }
 
-        if ($teacher->teacher_type === "class teacher") {
+        if ($teacher->teacher_type === 'class teacher') {
             $compute = Result::createOne($teacher, $request, $hos);
             $this->saveClassTeacherData($compute, $request);
         }
@@ -121,7 +121,7 @@ trait ResultBase
             ->values()
             ->toArray();
 
-        if (!empty($incomingSubjects)) {
+        if (! empty($incomingSubjects)) {
             $result->studentScores()
                 ->whereIn('subject', $incomingSubjects)
                 ->delete();
@@ -132,12 +132,12 @@ trait ResultBase
 
     protected function handleExistingResult(Request $request, Staff $teacher, Staff $hos, Result $getsecondresult)
     {
-        if ($teacher->teacher_type === "subject teacher") {
+        if ($teacher->teacher_type === 'subject teacher') {
             $this->updateEndTermResult($getsecondresult, $request);
             $this->saveStudentScores($getsecondresult, $request->results);
         }
 
-        if ($teacher->teacher_type === "class teacher") {
+        if ($teacher->teacher_type === 'class teacher') {
             $hosFullName = $hos ? "{$hos->surname} {$hos->firstname}" : null;
 
             $this->updateEndTermResult($getsecondresult, $request, [
@@ -193,7 +193,7 @@ trait ResultBase
             $this->saveExtraCurricularActivities($result, $request->extra_curricular_activities);
         }
 
-        if (!empty($request->abacus['name'])) {
+        if (! empty($request->abacus['name'])) {
             $this->saveAbacus($result, $request->abacus);
         }
 
@@ -228,7 +228,7 @@ trait ResultBase
     {
         $result->abacus()->delete();
         $result->abacus()->create([
-            'name' => $abacus['name']
+            'name' => $abacus['name'],
         ]);
     }
 

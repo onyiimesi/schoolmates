@@ -14,7 +14,7 @@ class AdmissionNumSearchController extends Controller
 
     public function admissionsearch(Request $request): JsonResponse
     {
-        $search = Student::where("admission_number", $request->admissionnumber)->get();
+        $search = Student::where('admission_number', $request->admissionnumber)->get();
 
         $data = StudentResource::collection($search);
 

@@ -6,15 +6,15 @@ use App\Models\Result;
 use App\Models\StudentScore;
 use App\Observers\ResultObserver;
 use App\Observers\StudentScoreObserver;
-use Illuminate\Http\Request;
 use App\Services\SlowQueryMonitor;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,18 +35,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        RateLimiter::for('apis', function (Request $request) {
-            return $request->user() ?
-                Limit::perMinute(60)->by($request->ip())
-                : Limit::perMinute(10)->by($request->ip());
-        });
+        RateLimiter::for('apis', fn (Request $request) => $request->user() ?
+            Limit::perMinute(60)->by($request->ip())
+            : Limit::perMinute(10)->by($request->ip()));
 
         $this->configureCommands();
         $this->configureModels();
         $this->configureClassQueries();
         $this->configureUrl();
 
-        app(SlowQueryMonitor::class)->register();
+        resolve(SlowQueryMonitor::class)->register();
 
         Result::observe(ResultObserver::class);
         StudentScore::observe(StudentScoreObserver::class);
@@ -67,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureModels(): void
     {
-        //Model::shouldBeStrict();
+        // Model::shouldBeStrict();
         Model::unguard();
         Model::automaticallyEagerLoadRelationships();
     }

@@ -34,7 +34,7 @@ class PlanFeatureAccessTest extends TestCase
         $designation = Designation::query()->first();
         $staff = Staff::factory()->create([
             'sch_id' => $school->sch_id,
-            'username' => 'plan_test_' . uniqid(),
+            'username' => 'plan_test_'.uniqid(),
             'designation_id' => $designation?->id,
             'status' => 'active',
         ]);

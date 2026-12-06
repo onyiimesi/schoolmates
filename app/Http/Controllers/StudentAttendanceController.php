@@ -7,6 +7,7 @@ use App\Http\Resources\StudentAttendanceResource;
 use App\Models\AcademicPeriod;
 use App\Models\StudentAttendance;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class StudentAttendanceController extends Controller
@@ -14,7 +15,7 @@ class StudentAttendanceController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -22,22 +23,22 @@ class StudentAttendanceController extends Controller
 
         $studentatt = StudentAttendanceResource::collection(
             StudentAttendance::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->get()
+                ->where('campus', $user->campus)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'Attendance List',
-            'data' => $studentatt
+            'data' => $studentatt,
         ];
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(StudentAttendanceRequest $request)
     {
@@ -46,71 +47,67 @@ class StudentAttendanceController extends Controller
         $teacher = Auth::user();
 
         $period = AcademicPeriod::where('sch_id', $teacher->sch_id)
-        ->where('campus', $teacher->campus)
-        ->first();
+            ->where('campus', $teacher->campus)
+            ->first();
 
-        $search = StudentAttendance::where("attendance_date", $request->attendance_date)->first();
-
-        if(empty($search)){
-
+        $search = StudentAttendance::where('attendance_date', $request->attendance_date)->first();
+        if (empty($search)) {
             $studentatt = StudentAttendance::create([
                 'sch_id' => $teacher->sch_id,
                 'campus' => $teacher->campus,
                 'attendance_date' => $request->attendance_date,
                 'data' => $request->data,
-                'class' => $teacher->class_assigned .' '. $teacher->sub_class,
+                'class' => $teacher->class_assigned.' '.$teacher->sub_class,
                 'period' => $period->period,
                 'term' => $period->term,
                 'session' => $period->session,
                 // 'status' => $status,
             ]);
 
-
             return [
-                "status" => 'true',
-                "message" => 'Attendance Created Successfully',
-                "data" => $studentatt
+                'status' => 'true',
+                'message' => 'Attendance Created Successfully',
+                'data' => $studentatt,
             ];
+        }
 
-        }else if(!empty($search)){
-
+        if (! empty($search)) {
             $search->update([
                 'attendance_date' => $request->attendance_date,
                 'data' => $request->data,
-                'class' => $teacher->class_assigned .' '. $teacher->sub_class,
+                'class' => $teacher->class_assigned.' '.$teacher->sub_class,
                 'period' => $period->period,
                 'term' => $period->term,
                 'session' => $period->session,
                 // 'status' => $status,
             ]);
 
-
             return [
-                "status" => 'true',
-                "message" => 'Attendance Updated Successfully',
-                "data" => $search
+                'status' => 'true',
+                'message' => 'Attendance Updated Successfully',
+                'data' => $search,
             ];
         }
+
+        return null;
     }
 
     /**
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
         //
     }
 
-
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -121,7 +118,7 @@ class StudentAttendanceController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

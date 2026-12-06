@@ -12,6 +12,6 @@ class ExtraCurricular extends Model
     protected $fillable = [
         'name',
         'sch_id',
-        'campus'
+        'campus',
     ];
 }

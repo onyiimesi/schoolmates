@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('assignment_results')) {
+        if (! Schema::hasTable('assignment_results')) {
             Schema::create('assignment_results', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');
@@ -29,7 +29,8 @@ return new class extends Migration
                 $table->string('total_mark');
                 $table->string('score');
 
-                $table->foreign('assignment_id')->references('id')->on('assignments')->onDelete('cascade');
+                // The assignments table is created by a later migration.
+                // Add the foreign key there to keep fresh installs portable.
                 $table->timestamps();
             });
         }

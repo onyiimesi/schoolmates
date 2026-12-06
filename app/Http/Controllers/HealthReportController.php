@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\HealthReportRequest;
 use App\Models\HealthReport;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class HealthReportController extends Controller
 {
-    public function report(HealthReportRequest $request){
+    public function report(HealthReportRequest $request)
+    {
 
         $request->validated($request->all());
 
@@ -27,13 +27,13 @@ class HealthReportController extends Controller
             'state' => $request->state,
             'report_details' => $request->report_details,
             'action_taken' => $request->action_taken,
-            'recommendation' => $request->recommendation
+            'recommendation' => $request->recommendation,
         ]);
 
         return [
             'status' => 'true',
             'message' => 'Report Sent Successfully',
-            'data' => $health
+            'data' => $health,
         ];
     }
 }

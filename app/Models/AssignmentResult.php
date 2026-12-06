@@ -22,7 +22,7 @@ class AssignmentResult extends Model
         'total_mark',
         'score',
         'assignment_id',
-        'week'
+        'week',
     ];
 
     public function subjectClass()

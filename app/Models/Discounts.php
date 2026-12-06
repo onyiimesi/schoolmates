@@ -14,6 +14,6 @@ class Discounts extends Model implements Auditable
     protected $fillable = [
         'sch_id',
         'campus',
-        'value'
+        'value',
     ];
 }

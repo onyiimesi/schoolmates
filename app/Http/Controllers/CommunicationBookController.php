@@ -9,22 +9,22 @@ use App\Models\CommunicationBook;
 use App\Models\Designation;
 use App\Models\Student;
 use App\Traits\HttpResponses;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CommunicationBookController extends Controller
 {
     use HttpResponses;
 
-    public function communicate(CommunicationBookRequest $request){
+    public function communicate(CommunicationBookRequest $request)
+    {
 
         $request->validated($request->all());
 
         $user = Auth::user();
         $dsg = Designation::find($user->designation_id);
         $period = AcademicPeriod::where('sch_id', $user->sch_id)
-        ->where('campus', $user->campus)
-        ->first();
+            ->where('campus', $user->campus)
+            ->first();
         $stat = 'Pending';
 
         $comm = CommunicationBook::create([
@@ -43,42 +43,43 @@ class CommunicationBookController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Sent Successfully',
-            "data" => $comm
+            'status' => 'true',
+            'message' => 'Sent Successfully',
+            'data' => $comm,
         ];
 
     }
 
-    public function getmessage(){
+    public function getmessage()
+    {
 
         $stud = Auth::user();
 
-        if($stud->designation_id == '7'){
+        if ($stud->designation_id == '7') {
 
             $student = Student::find($stud->id);
             $period = AcademicPeriod::where('sch_id', $stud->sch_id)
-            ->where('campus', $stud->campus)
-            ->first();
+                ->where('campus', $stud->campus)
+                ->first();
 
             $msg = CommunicationBook::where('sch_id', $stud->sch_id)
-            ->where('campus', $stud->campus)
-            ->where('student_id', $student->id)
-            ->where('period', $period->period)
-            ->where('term', $period->term)
-            ->where('session', $period->session)
-            ->get();
+                ->where('campus', $stud->campus)
+                ->where('student_id', $student->id)
+                ->where('period', $period->period)
+                ->where('term', $period->term)
+                ->where('session', $period->session)
+                ->get();
 
             $msgs = CommunicationBookResource::collection($msg);
 
             return [
-                "status" => 'true',
-                "message" => 'Message',
-                "data" => $msgs
+                'status' => 'true',
+                'message' => 'Message',
+                'data' => $msgs,
             ];
 
-        }else {
-            return $this->error('', "Can't perform this action", 401);
         }
+
+        return $this->error('', "Can't perform this action", 401);
     }
 }

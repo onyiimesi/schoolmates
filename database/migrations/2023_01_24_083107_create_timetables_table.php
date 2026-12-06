@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('timetables')) {
+        if (! Schema::hasTable('timetables')) {
             Schema::create('timetables', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');

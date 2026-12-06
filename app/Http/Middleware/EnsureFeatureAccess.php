@@ -18,7 +18,7 @@ class EnsureFeatureAccess
      *
      * Usage: ->middleware('feature:result_management')
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string $featureKey): Response
     {
@@ -28,7 +28,7 @@ class EnsureFeatureAccess
             return $this->error(null, 'Unauthenticated', 401);
         }
 
-        $service = app(PlanFeatureService::class);
+        $service = resolve(PlanFeatureService::class);
         $result = $service->check($user->sch_id, $featureKey);
 
         if ($result['allowed']) {
@@ -50,6 +50,6 @@ class EnsureFeatureAccess
             'plan' => $result['plan'],
             'reason' => $result['reason'],
             'contact' => 'Please contact your school administrator to enable this feature or upgrade your plan.',
-        ], 'Feature not available: ' . ($result['feature']?->name ?? $featureKey), 403);
+        ], 'Feature not available: '.($result['feature']?->name ?? $featureKey), 403);
     }
 }

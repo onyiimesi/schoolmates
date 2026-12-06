@@ -19,7 +19,9 @@ class Fee extends Model implements Auditable
         'amount',
         'term',
         'session',
+        'period',
         'fee_status',
         'category',
+        'created_by',
     ];
 }

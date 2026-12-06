@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('maximun_scores')) {
+        if (! Schema::hasTable('maximun_scores')) {
             Schema::create('maximun_scores', function (Blueprint $table) {
                 $table->id();
                 $table->string('midterm')->nullable();

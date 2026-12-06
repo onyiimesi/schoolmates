@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\ResultController;
-use App\Http\Controllers\v2\StaffController;
 use App\Http\Controllers\StationaryController;
 use App\Http\Controllers\v2\CbtController;
 use App\Http\Controllers\v2\CommunicationBookController;
 use App\Http\Controllers\v2\FlipClassController;
 use App\Http\Controllers\v2\LessonNoteController;
+use App\Http\Controllers\v2\StaffController;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -32,8 +32,8 @@ Route::group(['middleware' => ['auth:sanctum', 'check.allowed.url']], function (
             Route::delete('/delete/question/{id}', 'deleteQuestion');
             Route::get('/{period}/{term}/{session}/{question_type}/{subject_id}/{student_id}/student', 'getStudentAnswer')
                 ->where('session', '.+');
-            Route::patch("/publish", 'publish');
-            Route::get("/performance", 'performance');
+            Route::patch('/publish', 'publish');
+            Route::get('/performance', 'performance');
 
             Route::prefix('answer')->group(function () {
                 Route::post('/add', 'addAnswer');
@@ -87,52 +87,52 @@ Route::group(['middleware' => ['auth:sanctum', 'check.allowed.url']], function (
         ->controller(FlipClassController::class)
         ->middleware('feature:flip_class_management')
         ->group(function () {
-        Route::post('/add', 'addFlipClass');
-        Route::get('/single/{id}/{class_id}/{subject_id}/{week}/{term}/{session}', 'getOneFlipClass')
-            ->where('session', '.+');
-        Route::get('/{class_id}/{subject_id}/{week}/{term}/{session}', 'getFlipClass')
-            ->where('session', '.+');
-        Route::patch('/edit/{id}', 'editFlipClass');
-        Route::delete('/remove/{id}', 'deleteFlipClass');
-        Route::patch('/approve/{id}', 'approveFlipClass');
-        Route::patch('/unapprove/{id}', 'unapproveFlipClass');
+            Route::post('/add', 'addFlipClass');
+            Route::get('/single/{id}/{class_id}/{subject_id}/{week}/{term}/{session}', 'getOneFlipClass')
+                ->where('session', '.+');
+            Route::get('/{class_id}/{subject_id}/{week}/{term}/{session}', 'getFlipClass')
+                ->where('session', '.+');
+            Route::patch('/edit/{id}', 'editFlipClass');
+            Route::delete('/remove/{id}', 'deleteFlipClass');
+            Route::patch('/approve/{id}', 'approveFlipClass');
+            Route::patch('/unapprove/{id}', 'unapproveFlipClass');
 
-        Route::prefix('assessment')->controller(FlipClassController::class)->group(function () {
-            Route::post('/add-obj', 'addObjAssessment');
-            Route::post('/add-theory', 'addTheoryAssessment');
-            Route::get('/{id}/{type}', 'getSingleQuestion');
-            Route::get('/{period}/{term}/{session}/{flip_class_id}/{type}/{week}/{subject_id}', 'getObjQuestions')
-                ->where('session', '.+');
-            Route::patch("/edit-obj", 'editObj');
-            Route::patch("/edit-theory", 'editThoery');
-            Route::delete("/delete/{id}", 'delAssessment');
-            Route::patch("/publish", 'publish');
+            Route::prefix('assessment')->controller(FlipClassController::class)->group(function () {
+                Route::post('/add-obj', 'addObjAssessment');
+                Route::post('/add-theory', 'addTheoryAssessment');
+                Route::get('/{id}/{type}', 'getSingleQuestion');
+                Route::get('/{period}/{term}/{session}/{flip_class_id}/{type}/{week}/{subject_id}', 'getObjQuestions')
+                    ->where('session', '.+');
+                Route::patch('/edit-obj', 'editObj');
+                Route::patch('/edit-theory', 'editThoery');
+                Route::delete('/delete/{id}', 'delAssessment');
+                Route::patch('/publish', 'publish');
 
-            // Student Answer
-            Route::post('/obj-answer', 'objAnswer');
-            Route::post('/theory-answer', 'theoryAnswer');
-            Route::get('/answer/{period}/{term}/{session}/{type}/{week}', 'getAnswer')
-                ->where('session', '.+');
+                // Student Answer
+                Route::post('/obj-answer', 'objAnswer');
+                Route::post('/theory-answer', 'theoryAnswer');
+                Route::get('/answer/{period}/{term}/{session}/{type}/{week}', 'getAnswer')
+                    ->where('session', '.+');
 
-            // Mark Assessment
-            Route::post('/mark', 'mark');
-            Route::patch('/update-mark', 'updateMark');
-            Route::get('/marked/{period}/{term}/{session}/{type}/{week}', 'marked')
-                ->where('session', '.+');
-            Route::get('/marked-student/{student_id}/{period}/{term}/{session}/{type}/{week}', 'markedByStudent')
-                ->where('session', '.+');
+                // Mark Assessment
+                Route::post('/mark', 'mark');
+                Route::patch('/update-mark', 'updateMark');
+                Route::get('/marked/{period}/{term}/{session}/{type}/{week}', 'marked')
+                    ->where('session', '.+');
+                Route::get('/marked-student/{student_id}/{period}/{term}/{session}/{type}/{week}', 'markedByStudent')
+                    ->where('session', '.+');
 
-            // Result
-            Route::post('/result', 'addResult');
-            Route::get('/get-result/{period}/{term}/{session}/{type}/{week}', 'getResult')
-                ->where('session', '.+');
-            Route::get('/get-student-result/{student_id}/{period}/{term}/{session}/{type}', 'resultStudent')
-                ->where('session', '.+');
+                // Result
+                Route::post('/result', 'addResult');
+                Route::get('/get-result/{period}/{term}/{session}/{type}/{week}', 'getResult')
+                    ->where('session', '.+');
+                Route::get('/get-student-result/{student_id}/{period}/{term}/{session}/{type}', 'resultStudent')
+                    ->where('session', '.+');
 
-            // Performance
-            Route::get('/performance', 'performanceChart');
+                // Performance
+                Route::get('/performance', 'performanceChart');
+            });
         });
-    });
 
     // Result
     Route::prefix('result')
@@ -143,7 +143,7 @@ Route::group(['middleware' => ['auth:sanctum', 'check.allowed.url']], function (
             Route::post('/settings/store', 'storeSettings');
             Route::get('/score/school-settings', 'getSchoolScoreSettings');
 
-            //Sheet
+            // Sheet
             Route::get('/settings/sheet-sections', 'getSheetSections');
             Route::post('/settings/save-sheet-sections', 'saveSheetSections');
             Route::get('/sheet/school-settings', 'getSchoolSheetSettings');

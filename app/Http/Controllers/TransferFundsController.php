@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Auth;
 
 class TransferFundsController extends Controller
 {
-    public function transferFunds(TransferFundsRequest $request){
+    public function transferFunds(TransferFundsRequest $request)
+    {
 
         $request->validated($request->all());
 
@@ -29,55 +30,58 @@ class TransferFundsController extends Controller
         return [
             'status' => 'true',
             'message' => 'Transfered Successfully',
-            'data' => $transfer
+            'data' => $transfer,
         ];
 
     }
 
-    public function getFunds(){
+    public function getFunds()
+    {
         $user = Auth::user();
 
         $funds = TransferFundsResource::collection(
             TransferFunds::where('sch_id', $user->sch_id)
-            ->where('sch_id', $user->sch_id)
-            ->get()
+                ->where('sch_id', $user->sch_id)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'List of Funds',
-            'data' => $funds
+            'data' => $funds,
         ];
 
     }
 
-    public function getSingleFunds(Request $request){
+    public function getSingleFunds(Request $request)
+    {
         $user = Auth::user();
 
         $funds = TransferFundsResource::collection(
             TransferFunds::where('id', $request->id)
-            ->where('sch_id', $user->sch_id)
-            ->where('sch_id', $user->sch_id)
-            ->get()
+                ->where('sch_id', $user->sch_id)
+                ->where('sch_id', $user->sch_id)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => '',
-            'data' => $funds
+            'data' => $funds,
         ];
 
     }
 
-    public function EditFunds(Request $request){
+    public function EditFunds(Request $request)
+    {
         $user = Auth::user();
 
         $funds = TransferFunds::where('id', $request->id)
-        ->where('sch_id', $user->sch_id)
-        ->where('sch_id', $user->sch_id)
-        ->first();
+            ->where('sch_id', $user->sch_id)
+            ->where('sch_id', $user->sch_id)
+            ->first();
 
-        if(!$funds){
+        if (! $funds) {
             return $this->error('', 'Fund does not exist', 400);
         }
 
@@ -90,14 +94,15 @@ class TransferFundsController extends Controller
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Updated Successfully',
-            'data' => $funds
+            'status' => 'true',
+            'message' => 'Updated Successfully',
+            'data' => $funds,
         ];
 
     }
 
-    public function DeleteFunds(Request $request){
+    public function DeleteFunds(Request $request)
+    {
 
         $funds = TransferFunds::where('id', $request->id)->first();
 

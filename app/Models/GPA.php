@@ -13,7 +13,7 @@ class GPA extends Model
         'max_mark',
         'remark',
         'grade_point',
-        'key_range'
+        'key_range',
     ];
 
     public function school()

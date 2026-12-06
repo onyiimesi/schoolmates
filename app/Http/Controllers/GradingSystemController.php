@@ -7,15 +7,17 @@ use App\Http\Resources\GradingSystemResource;
 use App\Models\GradingSystem;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class GradingSystemController extends Controller
 {
     use HttpResponses;
+
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -23,18 +25,18 @@ class GradingSystemController extends Controller
 
         $grading = GradingSystemResource::collection(
             GradingSystem::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->get()
+                ->where('campus', $user->campus)
+                ->get()
         );
 
-        return $this->success($grading, "Grading System");
+        return $this->success($grading, 'Grading System');
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(GradingSystemRequest $request)
     {
@@ -49,45 +51,44 @@ class GradingSystemController extends Controller
             'score_to' => $request->score_to,
             'grade' => $request->grade,
             'remark' => $request->remark,
-            'created_by' => $user->surname .' '. $user->firstname .' '. $user->middlename,
+            'created_by' => $user->surname.' '.$user->firstname.' '.$user->middlename,
         ]);
 
-        return $this->success($grading, "Created successfully", 201);
+        return $this->success($grading, 'Created successfully', 201);
     }
 
     /**
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(GradingSystem $grading)
     {
         $grades = new GradingSystemResource($grading);
 
-        return $this->success($grades, "Grading details");
+        return $this->success($grades, 'Grading details');
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, GradingSystem $grading)
     {
         $grading->update($request->all());
         $grades = new GradingSystemResource($grading);
 
-        return $this->success($grades, "Updated successfully");
+        return $this->success($grades, 'Updated successfully');
     }
 
     /**
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(GradingSystem $grading)
     {

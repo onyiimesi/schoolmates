@@ -37,7 +37,7 @@ class AssignmentService
                 'question_type' => $item['question_type'],
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
-                'answer' =>  $item['answer'],
+                'answer' => $item['answer'],
                 'subject_class_id' => $item['subject_id'],
                 'option1' => $item['option1'],
                 'option2' => $item['option2'],
@@ -46,7 +46,7 @@ class AssignmentService
                 'total_question' => $item['total_question'],
                 'question_mark' => $item['question_mark'],
                 'total_mark' => $item['total_mark'],
-                'week' => $item['week']
+                'week' => $item['week'],
             ]);
         }
 
@@ -61,7 +61,7 @@ class AssignmentService
         foreach ($data as $item) {
 
             if ($item['image']) {
-                $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+                $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
                 $file = $item['image'];
                 $imagePath = uploadImage($file, 'assignment', $cleanSchId);
             }
@@ -82,7 +82,7 @@ class AssignmentService
                 'total_question' => $item['total_question'],
                 'question_mark' => $item['question_mark'],
                 'total_mark' => $item['total_mark'],
-                'week' => $item['week']
+                'week' => $item['week'],
             ]);
         }
 
@@ -99,7 +99,7 @@ class AssignmentService
             'session' => 'required',
             'type' => 'required|in:objective,theory',
             'week' => 'required',
-            'subject_id' => 'sometimes|nullable'
+            'subject_id' => 'sometimes|nullable',
         ]);
 
         [$period, $term, $session, $type, $week, $subjectId] = [
@@ -108,7 +108,7 @@ class AssignmentService
             $validated['session'],
             $validated['type'],
             $validated['week'],
-            $validated['subject_id'] ?? null
+            $validated['subject_id'] ?? null,
         ];
 
         $assign = Assignment::where('sch_id', $user->sch_id)
@@ -121,16 +121,16 @@ class AssignmentService
             ->when($subjectId, function ($query) use ($subjectId) {
                 $query->where(function ($q) use ($subjectId) {
                     $q->whereNotNull('subject_id')
-                      ->where('subject_id', $subjectId)
-                    ->orWhere(function ($q2) use ($subjectId) {
-                        $q2->whereNull('subject_id')
-                           ->where('subject_class_id', $subjectId);
-                    });
+                        ->where('subject_id', $subjectId)
+                        ->orWhere(function ($q2) use ($subjectId) {
+                            $q2->whereNull('subject_id')
+                                ->where('subject_class_id', $subjectId);
+                        });
                 });
             })
             ->get();
 
-        $assigns = $type === "objective" ?
+        $assigns = $type === 'objective' ?
             AssignmentResource::collection($assign) :
             TheoryResource::collection($assign);
 
@@ -160,11 +160,11 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_type' => $item['question_type'],
-                'answer' =>  $item['answer'],
-                'correct_answer' =>  $item['correct_answer'],
-                'mark' => "not marked",
-                'submitted' =>  $item['submitted'],
-                'week' => $item['week']
+                'answer' => $item['answer'],
+                'correct_answer' => $item['correct_answer'],
+                'mark' => 'not marked',
+                'submitted' => $item['submitted'],
+                'week' => $item['week'],
             ]);
         }
 
@@ -194,11 +194,11 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_type' => $item['question_type'],
-                'answer' =>  $item['answer'],
-                'correct_answer' =>  $item['correct_answer'],
-                'mark' => "not marked",
-                'submitted' =>  $item['submitted'],
-                'week' => $item['week']
+                'answer' => $item['answer'],
+                'correct_answer' => $item['correct_answer'],
+                'mark' => 'not marked',
+                'submitted' => $item['submitted'],
+                'week' => $item['week'],
             ]);
         }
 
@@ -218,11 +218,11 @@ class AssignmentService
             ->where('week', $request->week)
             ->get();
 
-        if($request->type === "objective"){
+        if ($request->type === 'objective') {
             $assigns = AssignmentAnswerResource::collection($assign);
-        }elseif($request->type === "theory"){
+        } elseif ($request->type === 'theory') {
             $assigns = AssignmentAnswerResource::collection($assign);
-        }else{
+        } else {
             $assigns = [];
         }
 
@@ -248,12 +248,12 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_type' => $item['question_type'],
-                'answer' =>  $item['answer'],
-                'correct_answer' =>  $item['correct_answer'],
-                'mark' => "marked",
-                'submitted' =>  $item['submitted'],
-                'teacher_mark' =>  $item['teacher_mark'],
-                'week' => $item['week']
+                'answer' => $item['answer'],
+                'correct_answer' => $item['correct_answer'],
+                'mark' => 'marked',
+                'submitted' => $item['submitted'],
+                'teacher_mark' => $item['teacher_mark'],
+                'week' => $item['week'],
             ]);
         }
 
@@ -281,12 +281,12 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_type' => $item['question_type'],
-                'answer' =>  $item['answer'],
-                'correct_answer' =>  $item['correct_answer'],
-                'mark' => "marked",
-                'submitted' =>  $item['submitted'],
-                'teacher_mark' =>  $item['teacher_mark'],
-                'week' => $item['week']
+                'answer' => $item['answer'],
+                'correct_answer' => $item['correct_answer'],
+                'mark' => 'marked',
+                'submitted' => $item['submitted'],
+                'teacher_mark' => $item['teacher_mark'],
+                'week' => $item['week'],
             ]);
         }
 
@@ -312,12 +312,12 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_type' => $item['question_type'],
-                'answer' =>  $item['answer'],
-                'correct_answer' =>  $item['correct_answer'],
-                'mark' => "marked",
-                'submitted' =>  $item['submitted'],
-                'teacher_mark' =>  $item['teacher_mark'],
-                'week' => $item['week']
+                'answer' => $item['answer'],
+                'correct_answer' => $item['correct_answer'],
+                'mark' => 'marked',
+                'submitted' => $item['submitted'],
+                'teacher_mark' => $item['teacher_mark'],
+                'week' => $item['week'],
             ]);
         }
 
@@ -349,12 +349,12 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_type' => $item['question_type'],
-                'answer' =>  $item['answer'],
-                'correct_answer' =>  $item['correct_answer'],
-                'mark' => "marked",
-                'submitted' =>  $item['submitted'],
-                'teacher_mark' =>  $item['teacher_mark'],
-                'week' => $item['week']
+                'answer' => $item['answer'],
+                'correct_answer' => $item['correct_answer'],
+                'mark' => 'marked',
+                'submitted' => $item['submitted'],
+                'teacher_mark' => $item['teacher_mark'],
+                'week' => $item['week'],
             ]);
         }
 
@@ -375,9 +375,9 @@ class AssignmentService
             ->where('week', $request->week)
             ->get();
 
-        if ($request->type === "objective") {
+        if ($request->type === 'objective') {
             $assigns = AssignmentMarkResource::collection($assign);
-        } elseif ($request->type === "theory") {
+        } elseif ($request->type === 'theory') {
             $assigns = AssignmentMarkResource::collection($assign);
         } else {
             $assigns = [];
@@ -400,9 +400,9 @@ class AssignmentService
             ->where('week', $request->week)
             ->get();
 
-        if ($request->type === "objective") {
+        if ($request->type === 'objective') {
             $assigns = AssignmentMarkResource::collection($assign);
-        } elseif ($request->type === "theory") {
+        } elseif ($request->type === 'theory') {
             $assigns = AssignmentMarkResource::collection($assign);
         } else {
             $assigns = [];
@@ -426,7 +426,7 @@ class AssignmentService
                 'question' => $item['question'],
                 'question_number' => $item['question_number'],
                 'question_mark' => $item['question_mark'],
-                'answer' =>  $item['answer'],
+                'answer' => $item['answer'],
                 'option1' => $item['option1'],
                 'option2' => $item['option2'],
                 'option3' => $item['option3'],
@@ -454,7 +454,7 @@ class AssignmentService
                 'question_number' => $item['question_number'],
                 'question_mark' => $item['question_mark'],
                 'answer' => $item['answer'],
-                'status' => $item['status']
+                'status' => $item['status'],
             ]);
         }
 
@@ -495,7 +495,7 @@ class AssignmentService
                     'question_type' => $item['question_type'],
                     'total_mark' => $item['total_mark'],
                     'score' => $item['score'],
-                    'week' => $item['week']
+                    'week' => $item['week'],
                 ]);
             }
 
@@ -512,7 +512,7 @@ class AssignmentService
                 'question_type' => $performanceData['question_type'],
                 'total_mark' => $performanceData['total_mark'],
                 'percentage_score' => $performanceData['percentage_score'],
-                'week' => $performanceData['week']
+                'week' => $performanceData['week'],
             ]);
 
             DB::commit();
@@ -520,6 +520,7 @@ class AssignmentService
             return $this->success(null, 'Submitted Successfully');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return $this->error(null, $e->getMessage(), 400);
         }
     }
@@ -576,17 +577,17 @@ class AssignmentService
         if ($request->is_publish) {
             $assign->each(function ($assignment) {
                 $assignment->update([
-                    'status' => 'published'
+                    'status' => 'published',
                 ]);
             });
         } else {
             $assign->each(function ($assignment) {
                 $assignment->update([
-                    'status' => 'unpublished'
+                    'status' => 'unpublished',
                 ]);
             });
         }
 
-        return $this->success(null, "Updated successfully!");
+        return $this->success(null, 'Updated successfully!');
     }
 }

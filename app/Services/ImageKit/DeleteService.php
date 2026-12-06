@@ -2,19 +2,11 @@
 
 namespace App\Services\ImageKit;
 
-use Illuminate\Http\JsonResponse;
 use ImageKit\ImageKit;
 
-class DeleteService {
-
-    public $fileId;
-    public $imageIds;
-
-    public function __construct($fileId = null, $imageIds = null)
-    {
-        $this->fileId = $fileId;
-        $this->imageIds = $imageIds;
-    }
+class DeleteService
+{
+    public function __construct(public $fileId = null, public $imageIds = null) {}
 
     public function run(): void
     {
@@ -24,13 +16,12 @@ class DeleteService {
             config('services.imagekit.endpoint_key')
         );
 
-        if($this->fileId !== null){
+        if ($this->fileId !== null) {
             $imageKit->deleteFile($this->fileId);
         }
 
-        if($this->imageIds !== null){
+        if ($this->imageIds !== null) {
             $imageKit->bulkDeleteFiles($this->imageIds);
         }
     }
 }
-

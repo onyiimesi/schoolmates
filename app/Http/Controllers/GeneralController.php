@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Staff;
-use App\Models\Campus;
-use App\Models\Student;
 use App\Enum\StaffStatus;
 use App\Models\Announcement;
-use Illuminate\Http\Request;
+use App\Models\Campus;
+use App\Models\Staff;
+use App\Models\Student;
 use App\Traits\HttpResponses;
 
 class GeneralController extends Controller
@@ -57,7 +56,7 @@ class GeneralController extends Controller
     {
         $staff = Staff::find($id);
 
-        if(! $staff){
+        if (! $staff) {
             return $this->error('', 'Staff does not exist', 400);
         }
 
@@ -70,7 +69,7 @@ class GeneralController extends Controller
     {
         $student = Student::find($id);
 
-        if (! $student){
+        if (! $student) {
             return $this->error(null, 'Student does not exist', 400);
         }
 
@@ -103,11 +102,11 @@ class GeneralController extends Controller
         $announcements = Announcement::query()
             ->where(function ($q) use ($schoolId) {
                 $q->whereJsonContains('schools', 'all')
-                ->orWhereJsonContains('schools', $schoolId);
+                    ->orWhereJsonContains('schools', $schoolId);
             })
             ->where(function ($q) {
                 $q->whereNull('expiry_date')
-                ->orWhere('expiry_date', '>=', now());
+                    ->orWhere('expiry_date', '>=', now());
             })
             ->where('status', 'active')
             ->latest()

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
 
 class HealthReport extends Model implements Auditable
-{ 
+{
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
@@ -23,7 +23,7 @@ class HealthReport extends Model implements Auditable
         'state',
         'report_details',
         'action_taken',
-        'recommendation'
+        'recommendation',
 
     ];
 }

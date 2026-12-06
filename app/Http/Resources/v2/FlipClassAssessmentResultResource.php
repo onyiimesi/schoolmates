@@ -15,22 +15,22 @@ class FlipClassAssessmentResultResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => (string)$this->id,
+            'id' => (string) $this->id,
             'attributes' => [
-                'sch_id' => (string)$this->sch_id,
-                'campus' => (string)$this->campus,
-                'period' => (string)$this->period,
-                'term' => (string)$this->term,
-                'session' => (string)$this->session,
-                'flip_class_assessment_id' => (string)$this->flip_class_assessment_id,
-                'student_id' => (string)$this->student_id,
-                'subject_id' => (string)$this->subject_id,
-                'question_type' => (string)$this->question_type,
-                'student_mark' => (string)$this->student_mark,
-                'total_mark' => (string)$this->total_mark,
-                'score' => (string)$this->score,
-                'week' => (string)$this->week
-            ]
+                'sch_id' => (string) $this->sch_id,
+                'campus' => (string) $this->campus,
+                'period' => (string) $this->period,
+                'term' => (string) $this->term,
+                'session' => (string) $this->session,
+                'flip_class_assessment_id' => (string) $this->flip_class_assessment_id,
+                'student_id' => (string) $this->student_id,
+                'subject_id' => (string) $this->subject_id,
+                'question_type' => (string) $this->question_type,
+                'student_mark' => (string) $this->student_mark,
+                'total_mark' => (string) $this->total_mark,
+                'score' => (string) $this->score,
+                'week' => (string) $this->week,
+            ],
         ];
     }
 }

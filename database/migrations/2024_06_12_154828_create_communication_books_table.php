@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('communication_books')) {
+        if (! Schema::hasTable('communication_books')) {
             Schema::create('communication_books', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');
@@ -36,7 +36,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('communication_book_messages')) {
+        if (! Schema::hasTable('communication_book_messages')) {
             Schema::create('communication_book_messages', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('communication_book_id');
@@ -51,7 +51,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('communication_book_replies')) {
+        if (! Schema::hasTable('communication_book_replies')) {
             Schema::create('communication_book_replies', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('communication_book_id');

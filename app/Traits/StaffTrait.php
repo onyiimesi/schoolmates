@@ -19,7 +19,7 @@ trait StaffTrait
 
     protected function validatePreCreationConstraints($user, ?Campus $campus, $request)
     {
-        if (!$campus) {
+        if (! $campus instanceof Campus) {
             return $this->error(null, 'Campus does not exist', 404);
         }
 
@@ -41,13 +41,13 @@ trait StaffTrait
             ->whereClass('class_name', $request->class_assigned)
             ->exists();
 
-        if (!$classExists) {
+        if (! $classExists) {
             $preSchoolExists = PreSchool::where('sch_id', $user->sch_id)
                 ->where('campus', $request->campus)
                 ->where('name', $request->class_assigned)
                 ->exists();
 
-            if (!$preSchoolExists) {
+            if (! $preSchoolExists) {
                 return $this->error(null, "The class '{$request->class_assigned}' doesn't exist.", 404);
             }
         }
@@ -58,7 +58,7 @@ trait StaffTrait
             ->where('status', StaffStatus::ACTIVE)
             ->when(
                 $request->staff_id,
-                fn($query, $staffId) => $query->where('id', '!=', $staffId)
+                fn ($query, $staffId) => $query->where('id', '!=', $staffId)
             )
             ->exists();
 
@@ -77,7 +77,7 @@ trait StaffTrait
             $request->subject_assignments
         );
 
-        return !empty($conflicts)
+        return ! empty($conflicts)
             ? $this->error(['conflicts' => $conflicts], 'Some subjects are already assigned.', 409)
             : null;
     }
@@ -161,7 +161,7 @@ trait StaffTrait
             ->where('is_current_period', true)
             ->first();
 
-        if (!$academicPeriod) {
+        if (! $academicPeriod) {
             return ['Academic period does not exist'];
         }
 
@@ -170,7 +170,7 @@ trait StaffTrait
             $class = ClassModel::find($classId);
             $className = $class?->class_name ?? $classId;
             $subjectNames = collect($assignment['subjects'])
-                ->map(fn($s) => strtoupper(trim($s['name'])))
+                ->map(fn ($s) => strtoupper(trim($s['name'])))
                 ->toArray();
 
             $query = SubjectTeacherSubject::where('sch_id', $schId)
@@ -207,12 +207,12 @@ trait StaffTrait
         foreach ($subjectAssignments as $assignment) {
             $class = ClassModel::findOrFail($assignment['class_id']);
             $subjectNames = collect($assignment['subjects'])
-                ->map(fn($s) => strtoupper(trim($s['name'])))
+                ->map(fn ($s) => strtoupper(trim($s['name'])))
                 ->toArray();
 
             // Legacy JSON format — kept for backward compatibility
             $subjectJson = collect($subjectNames)
-                ->map(fn($name) => ['name' => $name])
+                ->map(fn ($name) => ['name' => $name])
                 ->toArray();
 
             $subjectTeacher = SubjectTeacher::create([
@@ -227,7 +227,7 @@ trait StaffTrait
             ]);
 
             // Relational rows — the flexible, queryable source of truth
-            $relationalRows = collect($subjectNames)->map(fn($name) => [
+            $relationalRows = collect($subjectNames)->map(fn ($name) => [
                 'sch_id' => $staff->sch_id,
                 'campus' => $staff->campus,
                 'term' => $period->term ?? null,
@@ -280,7 +280,7 @@ trait StaffTrait
             $staff->id // exclude current staff's own assignments
         );
 
-        return !empty($conflicts)
+        return ! empty($conflicts)
             ? $this->error(['conflicts' => $conflicts], 'Some subjects are already assigned.', 409)
             : null;
     }
@@ -327,7 +327,7 @@ trait StaffTrait
             'signature' => $signaturePath['url'] ?? $staff->signature,
             'file_id' => $imagePath['file_id'] ?? $staff->file_id,
             'sig_id' => $signaturePath['file_id'] ?? $staff->sig_id,
-        ], fn($value) => !is_null($value)));
+        ], fn ($value) => ! is_null($value)));
 
         $staff->refresh();
 
@@ -380,7 +380,7 @@ trait StaffTrait
             ->where('is_current_period', true)
             ->first();
 
-        $incomingClassIds = array_map('intval', array_column($subjectAssignments, 'class_id'));
+        $incomingClassIds = array_map(intval(...), array_column($subjectAssignments, 'class_id'));
 
         // Remove SubjectTeacher records for classes no longer in the new list
         SubjectTeacher::where('sch_id', $staff->sch_id)
@@ -400,11 +400,11 @@ trait StaffTrait
         foreach ($subjectAssignments as $assignment) {
             $class = ClassModel::findOrFail($assignment['class_id']);
             $subjectNames = collect($assignment['subjects'])
-                ->map(fn($s) => strtoupper(trim($s['name'])))
+                ->map(fn ($s) => strtoupper(trim($s['name'])))
                 ->toArray();
 
             $subjectJson = collect($subjectNames)
-                ->map(fn($name) => ['name' => $name])
+                ->map(fn ($name) => ['name' => $name])
                 ->toArray();
 
             // Update existing or create new SubjectTeacher record for this class
@@ -428,13 +428,13 @@ trait StaffTrait
                 ->where('term', $period->term ?? null)
                 ->where('session', $period->session ?? null)
                 ->pluck('subject_name')
-                ->map(fn($s) => strtoupper(trim($s)))
+                ->map(fn ($s) => strtoupper(trim($s)))
                 ->toArray();
 
             $toAdd = array_diff($subjectNames, $existing);
             $toRemove = array_diff($existing, $subjectNames);
 
-            if (!empty($toRemove)) {
+            if ($toRemove !== []) {
                 SubjectTeacherSubject::where('subject_teacher_id', $subjectTeacher->id)
                     ->where('term', $period->term ?? null)
                     ->where('session', $period->session ?? null)
@@ -442,9 +442,9 @@ trait StaffTrait
                     ->delete();
             }
 
-            if (!empty($toAdd)) {
+            if ($toAdd !== []) {
                 SubjectTeacherSubject::insert(
-                    collect($toAdd)->map(fn($name) => [
+                    collect($toAdd)->map(fn ($name) => [
                         'sch_id' => $staff->sch_id,
                         'campus' => $staff->campus,
                         'subject_teacher_id' => $subjectTeacher->id,
@@ -467,7 +467,7 @@ trait StaffTrait
      */
     protected function unassignOtherClassTeachers(Staff $staff, ?string $classAssigned): void
     {
-        if (!$classAssigned) {
+        if (! $classAssigned) {
             return;
         }
 

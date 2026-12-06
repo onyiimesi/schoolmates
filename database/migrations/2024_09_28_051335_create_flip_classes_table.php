@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('flip_classes')) {
+        if (! Schema::hasTable('flip_classes')) {
             Schema::create('flip_classes', function (Blueprint $table) {
                 $table->id();
                 $table->string('sch_id');

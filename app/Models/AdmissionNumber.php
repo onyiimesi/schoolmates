@@ -10,6 +10,6 @@ class AdmissionNumber extends Model
     use HasFactory;
 
     protected $fillable = [
-        'admission_number'
+        'admission_number',
     ];
 }

@@ -11,8 +11,8 @@ use App\Models\v2\LessonNote;
 use App\Services\ImageKit\DeleteService;
 use App\Services\Upload\UploadService;
 use App\Traits\HttpResponses;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\File;
 
 class LessonNoteService extends Controller
 {
@@ -32,8 +32,8 @@ class LessonNoteService extends Controller
                 throw new LessonNoteException('User does not exist', 400);
             }
 
-            $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
-            $data = (new UploadService($request->file, 'lessonnote', $cleanSchId))->run();
+            $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
+            $data = new UploadService($request->file, 'lessonnote', $cleanSchId)->run();
 
             $createLessonNoteAction->execute(
                 new CreateLessonNoteDTO(
@@ -53,7 +53,7 @@ class LessonNoteService extends Controller
                     $request->file_name,
                     "{$user->surname} {$user->firstname} {$user->middlename}",
                     Date::now(),
-                    "not approved",
+                    'not approved',
                     $data['file_id'] ?? null,
                     $request->sub_topic,
                     $request->specific_objectives,
@@ -65,7 +65,7 @@ class LessonNoteService extends Controller
                 )
             );
 
-            return $this->success(null, 'Created successfully' ,201);
+            return $this->success(null, 'Created successfully', 201);
         } catch (LessonNoteException $e) {
             return $e->render($request);
 
@@ -83,17 +83,17 @@ class LessonNoteService extends Controller
             ->firstOrFail();
 
         $data = LessonNote::where([
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'term' => $request->term,
-                'session' => $request->session,
-                'class_id' => $request->class_id,
-                'subject_id' => $request->subject_id,
-                'week' => $request->week,
-            ])
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'term' => $request->term,
+            'session' => $request->session,
+            'class_id' => $request->class_id,
+            'subject_id' => $request->subject_id,
+            'week' => $request->week,
+        ])
             ->get();
 
-        return $this->success(LessonNoteResource::collection($data), "Lesson note");
+        return $this->success(LessonNoteResource::collection($data), 'Lesson note');
     }
 
     public function getOneLessonNote($request)
@@ -105,15 +105,15 @@ class LessonNoteService extends Controller
             ->firstOrFail();
 
         $data = LessonNote::where([
-                'id' => $request->lesson_id,
-                'sch_id' => $user->sch_id,
-                'campus' => $user->campus,
-                'term' => $request->term,
-                'session' => $request->session,
-                'class_id' => $request->class_id,
-                'subject_id' => $request->subject_id,
-                'week' => $request->week
-            ])
+            'id' => $request->lesson_id,
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'term' => $request->term,
+            'session' => $request->session,
+            'class_id' => $request->class_id,
+            'subject_id' => $request->subject_id,
+            'week' => $request->week,
+        ])
             ->first();
 
         if (! $data) {
@@ -121,25 +121,26 @@ class LessonNoteService extends Controller
         }
 
         $data = new LessonNoteResource($data);
-        return $this->success($data, "Lesson note");
+
+        return $this->success($data, 'Lesson note');
     }
 
     public function editLessonNote($request, $id)
     {
         $auth = $this->auth();
         $user = Staff::where('sch_id', $auth->sch_id)
-        ->where('campus', $auth->campus)->firstOrFail();
+            ->where('campus', $auth->campus)->firstOrFail();
 
         $lesson = LessonNote::findOrFail($id);
 
-        if($request->file){
-            $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
-            $data = (new UploadService($request->file, 'lessonnote', $cleanSchId, $lesson))->run();
+        if ($request->file) {
+            $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
+            $data = new UploadService($request->file, 'lessonnote', $cleanSchId, $lesson)->run();
 
-        }else{
+        } else {
             $data = [
                 'url' => $lesson->file,
-                'file_id' => $lesson->file_id
+                'file_id' => $lesson->file_id,
             ];
         }
 
@@ -160,7 +161,7 @@ class LessonNoteService extends Controller
             'teaching_aid' => $request->teaching_aid ?? $lesson->teaching_aid,
         ]);
 
-        return $this->success(null, "Updated successfully");
+        return $this->success(null, 'Updated successfully');
     }
 
     public function deleteLessonNote($id)
@@ -170,30 +171,30 @@ class LessonNoteService extends Controller
             ->where('campus', $auth->campus)
             ->first();
 
-        if(! $user){
-            throw new LessonNoteException("User does not exist", 404);
+        if (! $user) {
+            throw new LessonNoteException('User does not exist', 404);
         }
 
         $lesson = LessonNote::findOrFail($id);
-        $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
+        $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
 
-        if(app()->environment('production')){
+        if (app()->environment('production')) {
             $fileId = $lesson->file_id;
-            (new DeleteService($fileId, null))->run();
+            new DeleteService($fileId, null)->run();
 
         } else {
             if ($lesson->file) {
                 $filename = basename($lesson->file);
-                $oldPath = public_path('lessonnote/'. $cleanSchId .'/' . $filename);
+                $oldPath = public_path('lessonnote/'.$cleanSchId.'/'.$filename);
                 if (file_exists($oldPath)) {
-                    unlink($oldPath);
+                    File::delete($oldPath);
                 }
             }
         }
 
         $lesson->delete();
 
-        return $this->success(null, "Deleted successfully");
+        return $this->success(null, 'Deleted successfully');
     }
 
     public function approveLessonNote($id)
@@ -203,22 +204,22 @@ class LessonNoteService extends Controller
             ->where('campus', $auth->campus)
             ->first();
 
-        if(!$user){
-            throw new LessonNoteException("User does not exist", 404);
+        if (! $user) {
+            throw new LessonNoteException('User does not exist', 404);
         }
 
         $lesson = LessonNote::find($id);
 
-        if(! $lesson){
-            throw new LessonNoteException("Lesson note does not exist", 404);
+        if (! $lesson) {
+            throw new LessonNoteException('Lesson note does not exist', 404);
         }
 
         $lesson->update([
-            'status' => "approved",
+            'status' => 'approved',
             'date_approved' => Date::now(),
         ]);
 
-        return $this->success(null, "Approved successfully");
+        return $this->success(null, 'Approved successfully');
     }
 
     public function unapproveLessonNote($id)
@@ -228,22 +229,20 @@ class LessonNoteService extends Controller
             ->where('campus', $auth->campus)
             ->first();
 
-        if(!$user){
-            throw new LessonNoteException("User does not exist", 404);
+        if (! $user) {
+            throw new LessonNoteException('User does not exist', 404);
         }
 
         $lesson = LessonNote::find($id);
 
-        if(!$lesson){
-            throw new LessonNoteException("Lesson note does not exist", 404);
+        if (! $lesson) {
+            throw new LessonNoteException('Lesson note does not exist', 404);
         }
 
         $lesson->update([
-            'status' => "not approved"
+            'status' => 'not approved',
         ]);
 
-        return $this->success(null, "Unapproved successfully");
+        return $this->success(null, 'Unapproved successfully');
     }
 }
-
-

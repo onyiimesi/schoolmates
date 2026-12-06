@@ -13,7 +13,7 @@ class Report extends Model
         'sch_id',
         'campus',
         'report_type',
-        'attribute'
+        'attribute',
     ];
 
     protected $casts = [

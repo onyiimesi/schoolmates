@@ -6,7 +6,6 @@ use App\Enum\StaffStatus;
 use App\Models\v2\LessonNote;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\HasApiTokens;
@@ -67,7 +66,7 @@ class Staff extends Authenticatable implements Auditable
         'campus_type',
         'is_preschool',
         'file_id',
-        'sig_id'
+        'sig_id',
     ];
 
     protected static function booted()
@@ -116,7 +115,7 @@ class Staff extends Authenticatable implements Auditable
         return Campus::where('name', $this->campus)->first() ?? null;
     }
 
-    public function getHosAttribute()
+    protected function getHosAttribute()
     {
         $hos = self::select('id', 'surname', 'firstname', 'middlename', 'signature')
             ->where('sch_id', $this->sch_id)
@@ -132,25 +131,21 @@ class Staff extends Authenticatable implements Auditable
         return $hos;
     }
 
-    public function isPreschool(): Attribute
+    protected function isPreschool(): Attribute
     {
         return Attribute::make(
-            get: function ($value) {
-                return in_array($value, [1, '1', true, 'true'], true)
-                    ? 'true'
-                    : 'false';
-            },
-            set: function ($value) {
-                return in_array($value, [1, '1', true, 'true'], true)
-                    ? 'true'
-                    : 'false';
-            }
+            get: fn ($value) => in_array($value, [1, '1', true, 'true'], true)
+                ? 'true'
+                : 'false',
+            set: fn ($value) => in_array($value, [1, '1', true, 'true'], true)
+                ? 'true'
+                : 'false'
         );
     }
 
     public static function generateUsername(string $firstname, string $surname): string
     {
-        $baseUsername = strtolower($firstname . '.' . $surname);
+        $baseUsername = strtolower($firstname.'.'.$surname);
         $username = $baseUsername;
         $counter = 1;
 

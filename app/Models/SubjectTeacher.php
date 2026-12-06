@@ -19,11 +19,11 @@ class SubjectTeacher extends Model
         'class_id',
         'staff_id',
         'class_name',
-        'subject'
+        'subject',
     ];
 
     protected $casts = [
-        'subject' => 'array'
+        'subject' => 'array',
     ];
 
     public function subjects(): HasMany
@@ -46,11 +46,11 @@ class SubjectTeacher extends Model
      * otherwise falls back to the legacy JSON column.
      * Keeps backward compatibility for existing consumers.
      */
-    public function getResolvedSubjectsAttribute(): array
+    protected function getResolvedSubjectsAttribute(): array
     {
         if ($this->subjects()->exists()) {
             return $this->subjects
-                ->map(fn($s) => ['name' => $s->subject_name])
+                ->map(fn ($s) => ['name' => $s->subject_name])
                 ->toArray();
         }
 

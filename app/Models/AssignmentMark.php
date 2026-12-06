@@ -26,7 +26,7 @@ class AssignmentMark extends Model
         'submitted',
         'question_number',
         'teacher_mark',
-        'week'
+        'week',
     ];
 
     public function subjectClass()

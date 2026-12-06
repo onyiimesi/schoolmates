@@ -7,16 +7,6 @@ use Illuminate\Foundation\Http\FormRequest;
 class HealthReportRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, mixed>
@@ -33,7 +23,7 @@ class HealthReportRequest extends FormRequest
             'state' => ['required', 'string', 'max:255'],
             'report_details' => ['required', 'string', 'max:255'],
             'action_taken' => ['required', 'string', 'max:255'],
-            'recommendation' => ['required', 'string', 'max:255']
+            'recommendation' => ['required', 'string', 'max:255'],
         ];
     }
 }

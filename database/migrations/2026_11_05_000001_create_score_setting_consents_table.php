@@ -16,7 +16,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('score_setting_consents')) {
+        if (! Schema::hasTable('score_setting_consents')) {
             Schema::create('score_setting_consents', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('school_score_setting_id')->index();

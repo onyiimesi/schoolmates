@@ -30,22 +30,22 @@ class CommunicationBookService extends Controller
                     ->where('sch_id', $auth->sch_id)
                     ->where('campus', $auth->campus)->first();
 
-                if (!$user) {
+                if (! $user) {
                     $user = Student::where('id', $auth->id)
                         ->where('sch_id', $auth->sch_id)
                         ->where('campus', $auth->campus)
                         ->first();
                 }
 
-                if (!$user) {
-                    throw new \Exception("User does not exist", 400);
+                if (! $user) {
+                    throw new \Exception('User does not exist', 400);
                 }
 
                 $dataFile = null;
 
-                if (!empty($request->file)) {
-                    $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
-                    $dataFile = (new UploadService($request->file, 'communicationbook', $cleanSchId))->run();
+                if (! empty($request->file)) {
+                    $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
+                    $dataFile = new UploadService($request->file, 'communicationbook', $cleanSchId)->run();
                 }
 
                 $book = CommunicationBook::create([
@@ -59,22 +59,22 @@ class CommunicationBookService extends Controller
                     'sender_type' => $request->sender_type,
                     'subject' => $request->subject,
                     'message' => $request->message,
-                    'pinned' => "1",
+                    'pinned' => '1',
                     'file' => $dataFile->url ?? $dataFile['url'] ?? $dataFile,
                     'file_name' => $request->file_name,
                     'file_id' => $dataFile->file_id ?? $dataFile['file_id'] ?? null,
-                    'status' => "active"
+                    'status' => 'active',
                 ]);
 
                 foreach ($request->recipients as $messageData) {
                     $book->messages()->create([
                         'receiver_id' => $messageData['recipient_id'],
-                        'receiver_type' => $messageData['receiver_type']
+                        'receiver_type' => $messageData['receiver_type'],
                     ]);
                 }
             });
 
-            return $this->success(null, "Message sent successfully", 201);
+            return $this->success(null, 'Message sent successfully', 201);
         } catch (\Exception $e) {
             return $this->error(null, $e->getMessage());
         }
@@ -90,7 +90,7 @@ class CommunicationBookService extends Controller
             'student',
             'replies',
             'messages.student',
-            'messages.staff'
+            'messages.staff',
         ])
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
@@ -113,10 +113,9 @@ class CommunicationBookService extends Controller
                 ->update(['status' => 'read']);
         }
 
-
         $data = CommunicationBookResource::collection($info);
 
-        return $this->success($data, "Detail");
+        return $this->success($data, 'Detail');
     }
 
     public function replies($request, $id)
@@ -143,10 +142,10 @@ class CommunicationBookService extends Controller
                 'receiver_id' => $receiverId,
                 'receiver_type' => $receiverType,
                 'message' => $request->message,
-                'status' => "unread"
+                'status' => 'unread',
             ]);
 
-            return $this->success(null, "Reply sent successfully", 201);
+            return $this->success(null, 'Reply sent successfully', 201);
         } catch (\Exception $e) {
             return $this->error(null, $e->getMessage());
         }
@@ -160,7 +159,7 @@ class CommunicationBookService extends Controller
 
         $data = CommunicationBookReplyResource::collection($info);
 
-        return $this->success($data, "Detail");
+        return $this->success($data, 'Detail');
     }
 
     public function close($id)
@@ -168,10 +167,10 @@ class CommunicationBookService extends Controller
         $info = CommunicationBook::findOrFail($id);
 
         $info->update([
-            'status' => "closed"
+            'status' => 'closed',
         ]);
 
-        return $this->success(null, "Updated successfully");
+        return $this->success(null, 'Updated successfully');
     }
 
     public function closed($request, $classId)
@@ -179,13 +178,12 @@ class CommunicationBookService extends Controller
         $user = $this->auth();
         $targetUserId = $request->query('user_id');
 
-
         $info = CommunicationBook::with([
             'staff',
             'student',
             'replies',
             'messages.student',
-            'messages.staff'
+            'messages.staff',
         ])
             ->where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
@@ -203,7 +201,7 @@ class CommunicationBookService extends Controller
 
         $data = CommunicationBookResource::collection($info);
 
-        return $this->success($data, "Closed");
+        return $this->success($data, 'Closed');
     }
 
     public function edit($request, $id)
@@ -212,27 +210,27 @@ class CommunicationBookService extends Controller
         $user = $this->auth();
 
         try {
-            if (!empty($request->file)) {
-                $cleanSchId = preg_replace("/[^a-zA-Z0-9]/", "", $user->sch_id);
-                $dataFile = (new UploadService($request->file, 'communicationbook', $cleanSchId))->run();
+            if (! empty($request->file)) {
+                $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
+                $dataFile = new UploadService($request->file, 'communicationbook', $cleanSchId)->run();
             } else {
                 $dataFile = [
                     'url' => $info->file,
-                    'file_id' => $info->file_id
+                    'file_id' => $info->file_id,
                 ];
             }
 
             $info->update([
                 'subject' => $request->subject,
                 'message' => $request->message,
-                'pinned' => "1",
+                'pinned' => '1',
                 'file' => $dataFile->url ?? $dataFile['url'] ?? $dataFile,
                 'file_name' => $request->file_name,
                 'file_id' => $dataFile->file_id ?? $dataFile['file_id'] ?? null,
-                'status' => "active"
+                'status' => 'active',
             ]);
 
-            return $this->success(null, "Updated successfully");
+            return $this->success(null, 'Updated successfully');
         } catch (\Exception $e) {
             return $this->error(null, $e->getMessage());
         }
@@ -243,10 +241,10 @@ class CommunicationBookService extends Controller
         $info = CommunicationBookReply::findOrFail($id);
 
         $info->update([
-            'message' => $request->message
+            'message' => $request->message,
         ]);
 
-        return $this->success(null, "Updated successfully");
+        return $this->success(null, 'Updated successfully');
     }
 
     public function deleteReply($id)
@@ -254,7 +252,7 @@ class CommunicationBookService extends Controller
         $info = CommunicationBookReply::findOrFail($id);
         $info->delete();
 
-        return $this->success(null, "Deleted successfully");
+        return $this->success(null, 'Deleted successfully');
     }
 
     public function unreadCount()
@@ -271,6 +269,6 @@ class CommunicationBookService extends Controller
 
         $totalCount = $unreadRepliesCount + $totalMessagesCount;
 
-        return $this->success($totalCount, "Unread message count");
+        return $this->success($totalCount, 'Unread message count');
     }
 }

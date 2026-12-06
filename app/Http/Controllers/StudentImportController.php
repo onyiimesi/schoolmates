@@ -3,17 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Imports\StudentsImport;
-use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StudentImportController extends Controller
 {
-    public function import(Request $request){
+    public function import(Request $request)
+    {
 
         $file = $request->input('files');
 
         $extension = explode('/', explode(':', substr($file, 0, strpos($file, ';')))[1])[1];
-        $replace = substr($file, 0, strpos($file, ',')+1);
+        $replace = substr($file, 0, strpos($file, ',') + 1);
         $image = str_replace($replace, '', $file);
 
         $image = str_replace(' ', '+', $image);
@@ -23,8 +24,8 @@ class StudentImportController extends Controller
         Excel::import(new StudentsImport, $file_name);
 
         return [
-            "status" => 'true',
-            "message" => 'Imported Successfully',
+            'status' => 'true',
+            'message' => 'Imported Successfully',
         ];
     }
 }

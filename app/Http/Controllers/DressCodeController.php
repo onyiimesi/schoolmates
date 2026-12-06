@@ -6,6 +6,7 @@ use App\Http\Requests\DressCodeRequest;
 use App\Http\Resources\DressCodeResource;
 use App\Models\DressCode;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class DressCodeController extends Controller
@@ -13,7 +14,7 @@ class DressCodeController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -21,22 +22,22 @@ class DressCodeController extends Controller
 
         $dress = DressCodeResource::collection(
             DressCode::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
-            ->get()
+                ->where('campus', $user->campus)
+                ->get()
         );
 
         return [
             'status' => 'true',
             'message' => 'Dress Code List',
-            'data' => $dress
+            'data' => $dress,
         ];
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function store(DressCodeRequest $request)
     {
@@ -48,13 +49,13 @@ class DressCodeController extends Controller
             'campus' => $user->campus,
             'day' => $request->day,
             'wear' => $request->wear,
-            'description' => $request->description
+            'description' => $request->description,
         ]);
 
         return [
-            "status" => 'true',
-            "message" => 'Added Successfully',
-            "data" => $dress
+            'status' => 'true',
+            'message' => 'Added Successfully',
+            'data' => $dress,
         ];
     }
 
@@ -62,7 +63,7 @@ class DressCodeController extends Controller
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show($id)
     {
@@ -73,7 +74,7 @@ class DressCodeController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -83,9 +84,8 @@ class DressCodeController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -96,7 +96,7 @@ class DressCodeController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy($id)
     {

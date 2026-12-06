@@ -9,13 +9,13 @@ class ClearCacheAction
 {
     public function __construct(
         protected ClearCacheService $clearCacheService
-    )
-    {}
+    ) {}
 
     public function handle($request, $studentId, ?bool $clearAll = false): void
     {
         if ($clearAll) {
             $this->clearCacheService->clearAll();
+
             return;
         }
 
@@ -33,4 +33,3 @@ class ClearCacheAction
         $this->clearCacheService->clearResultServiceCache($data);
     }
 }
-

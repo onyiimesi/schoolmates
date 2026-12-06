@@ -31,7 +31,7 @@ class Assignment extends Model
         'total_mark',
         'question_number',
         'week',
-        'status'
+        'status',
     ];
 
     public function subject()

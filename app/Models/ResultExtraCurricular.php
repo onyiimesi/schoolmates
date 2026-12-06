@@ -12,6 +12,6 @@ class ResultExtraCurricular extends Model
     protected $fillable = [
         'result_id',
         'name',
-        'value'
+        'value',
     ];
 }

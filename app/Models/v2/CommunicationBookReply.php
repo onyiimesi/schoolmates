@@ -16,7 +16,7 @@ class CommunicationBookReply extends Model
         'receiver_id',
         'receiver_type',
         'message',
-        'status'
+        'status',
     ];
 
     public function communicationBook()

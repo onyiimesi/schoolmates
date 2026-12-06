@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        if (!Schema::hasTable('affective_dispositions')) {
+        if (! Schema::hasTable('affective_dispositions')) {
             Schema::create('affective_dispositions', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('result_id');
