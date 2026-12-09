@@ -10,6 +10,7 @@ use App\Models\GradingSystem;
 use App\Models\Result;
 use App\Models\Schools;
 use App\Models\Staff;
+use App\Models\Student;
 use App\Models\StudentScore;
 
 class ResultPresenter
@@ -29,14 +30,6 @@ class ResultPresenter
                 'session' => $result->session,
             ])
             ->whereClass('class_name', $result->class_name)
-            ->when(
-                $result->period !== null,
-                fn ($query) => $query->where('period', $result->period),
-            )
-            ->when(
-                $result->result_type !== null,
-                fn ($query) => $query->where('result_type', $result->result_type),
-            )
             ->get();
 
         $subjectScores =
@@ -61,10 +54,10 @@ class ResultPresenter
 
     public function getClassStats(Result $result): array
     {
-        // Class statistics must come from the same result set as the result
-        // being presented (e.g. Second Half end-term, not the First Half
-        // mid-term) and only from learners still on the class roster. Mixing
-        // periods or inactive learners skews the learner count and class total.
+        // Class statistics combine each learner's scores for the term, but the
+        // cohort must match the active class roster. Result rows belonging to
+        // learners no longer on the roster would otherwise inflate both the
+        // learner count and the class total.
         $classResults = Result::with([
             'studentScores' => function ($query) {
                 $query->where('score', '>', 0);
@@ -75,17 +68,13 @@ class ResultPresenter
             ->whereClass('class_name', $result->class_name)
             ->where('term', $result->term)
             ->where('session', $result->session)
-            ->when(
-                $result->period !== null,
-                fn ($query) => $query->where('period', $result->period),
-            )
-            ->when(
-                $result->result_type !== null,
-                fn ($query) => $query->where('result_type', $result->result_type),
-            )
-            ->whereHas(
-                'student',
-                fn ($query) => $query->where('status', StudentStatus::ACTIVE),
+            ->whereIn(
+                'student_id',
+                Student::query()
+                    ->where('sch_id', $result->sch_id)
+                    ->where('campus', $result->campus)
+                    ->where('status', StudentStatus::ACTIVE)
+                    ->select('id'),
             )
             ->get();
 
