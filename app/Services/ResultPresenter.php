@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enum\PeriodicName;
 use App\Enum\StaffStatus;
+use App\Enum\StudentStatus;
 use App\Models\ClassModel;
 use App\Models\GradingSystem;
 use App\Models\Result;
@@ -28,6 +29,14 @@ class ResultPresenter
                 'session' => $result->session,
             ])
             ->whereClass('class_name', $result->class_name)
+            ->when(
+                $result->period !== null,
+                fn ($query) => $query->where('period', $result->period),
+            )
+            ->when(
+                $result->result_type !== null,
+                fn ($query) => $query->where('result_type', $result->result_type),
+            )
             ->get();
 
         $subjectScores =
@@ -52,6 +61,10 @@ class ResultPresenter
 
     public function getClassStats(Result $result): array
     {
+        // Class statistics must come from the same result set as the result
+        // being presented (e.g. Second Half end-term, not the First Half
+        // mid-term) and only from learners still on the class roster. Mixing
+        // periods or inactive learners skews the learner count and class total.
         $classResults = Result::with([
             'studentScores' => function ($query) {
                 $query->where('score', '>', 0);
@@ -62,6 +75,18 @@ class ResultPresenter
             ->whereClass('class_name', $result->class_name)
             ->where('term', $result->term)
             ->where('session', $result->session)
+            ->when(
+                $result->period !== null,
+                fn ($query) => $query->where('period', $result->period),
+            )
+            ->when(
+                $result->result_type !== null,
+                fn ($query) => $query->where('result_type', $result->result_type),
+            )
+            ->whereHas(
+                'student',
+                fn ($query) => $query->where('status', StudentStatus::ACTIVE),
+            )
             ->get();
 
         $studentAverages = $classResults
