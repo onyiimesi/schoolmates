@@ -19,6 +19,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Rate Limiting Cache Store
+    |--------------------------------------------------------------------------
+    |
+    | The rate limiter writes on every throttled request. Keeping it on the
+    | database cache causes lock contention and deadlocks under concurrent
+    | requests, so it defaults to a lock-free store instead.
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER', 'file'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |
