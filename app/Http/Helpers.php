@@ -4,6 +4,7 @@ use App\Enum\PeriodicName;
 use App\Enum\StudentStatus;
 use App\Models\AcademicPeriod;
 use App\Models\AcademicSessions;
+use App\Models\PreSchoolResult;
 use App\Models\Result;
 use App\Models\Stationary;
 use App\Models\Student;
@@ -308,6 +309,25 @@ if (! function_exists('studentsWithResultsForClassSession')) {
 
         $studentIds = $query->distinct()->pluck('student_id');
 
+        // Preschool classes keep their results in a separate table, so include
+        // those result-bearing learners in the same cohort.
+        $preschoolStudentIds = PreSchoolResult::where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->whereClass('class_name', $class)
+            ->where('session', $session)
+            ->whereIn('period', [
+                PeriodicName::FIRSTHALF,
+                PeriodicName::SECONDHALF,
+            ])
+            ->when($term !== null, fn ($preschoolQuery) => $preschoolQuery->where('term', $term))
+            ->distinct()
+            ->pluck('student_id');
+
+        $studentIds = $studentIds
+            ->merge($preschoolStudentIds)
+            ->unique()
+            ->values();
+
         if ($studentIds->isEmpty()) {
             return collect();
         }
@@ -389,6 +409,24 @@ if (! function_exists('studentsForClassSession')) {
             ->whereNotIn('student_id', $students->pluck('id')->all())
             ->distinct()
             ->pluck('student_id');
+
+        // Preschool results live in their own table.
+        $preschoolStudentIds = PreSchoolResult::where('sch_id', $user->sch_id)
+            ->where('campus', $user->campus)
+            ->whereClass('class_name', $class)
+            ->where('session', $requestedSession)
+            ->whereIn('period', [
+                PeriodicName::FIRSTHALF,
+                PeriodicName::SECONDHALF,
+            ])
+            ->whereNotIn('student_id', $students->pluck('id')->all())
+            ->distinct()
+            ->pluck('student_id');
+
+        $resultStudentIds = $resultStudentIds
+            ->merge($preschoolStudentIds)
+            ->unique()
+            ->values();
 
         if ($resultStudentIds->isEmpty()) {
             return $students;

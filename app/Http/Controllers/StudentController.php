@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\GenerateAdmissionNumber;
-use App\Enum\PeriodicName;
 use App\Enum\StudentStatus;
 use App\Http\Requests\StudentRequest;
 use App\Http\Resources\StudentResource;
@@ -45,30 +44,27 @@ class StudentController extends Controller
             ? $accounting->resolveListCampus($request, $user)
             : ((int) $user->designation_id === AccountingContextService::SUPER_ADMIN_DESIGNATION_ID ? null : $user->campus);
 
+        $scopedUser = clone $user;
+        $scopedUser->campus = $campus ?? $user->campus;
+
+        $currentSession = currentAcademicSession($scopedUser);
+        $isCurrentSession = $session === null
+            || $currentSession === null
+            || sameAcademicSession($currentSession, $session);
+
+        // The current session is still the live roster (this also covers
+        // preschool classes whose results live in a different table). Only a
+        // past session is resolved from its saved result rows.
+        $historicalStudentIds = ($class && $session && ! $isCurrentSession)
+            ? ($term !== null
+                ? studentsWithResultsForClassSession($scopedUser, $class, $session, $term)
+                : studentsForClassSession($scopedUser, $class, $session))->pluck('id')->all()
+            : null;
+
         $students = Student::where('sch_id', $user->sch_id)
             ->when($campus !== null, fn ($query) => $query->where('campus', $campus))
-            // Without a session this is the live directory. With a session it
-            // resolves the class cohort from that session's result rows, so
-            // previous-session result pages can list promoted students.
-            ->when(
-                $class && $session,
-                fn ($query) => $query->whereIn(
-                    'id',
-                    Result::query()
-                        ->select('student_id')
-                        ->where('sch_id', $user->sch_id)
-                        ->when($campus !== null, fn ($resultQuery) => $resultQuery->where('campus', $campus))
-                        ->whereClass('class_name', $class)
-                        ->where('session', $session)
-                        ->when($term, fn ($resultQuery) => $resultQuery->where('term', $term))
-                        ->whereIn('period', [
-                            PeriodicName::FIRSTHALF,
-                            PeriodicName::SECONDHALF,
-                        ])
-                        ->distinct(),
-                ),
-            )
-            ->when($class && ! $session, fn ($query) => $query->whereClass('present_class', $class))
+            ->when($historicalStudentIds !== null, fn ($query) => $query->whereIn('id', $historicalStudentIds))
+            ->when($class && (! $session || $isCurrentSession), fn ($query) => $query->whereClass('present_class', $class))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when(
                 $search,
