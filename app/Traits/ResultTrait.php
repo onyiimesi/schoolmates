@@ -66,7 +66,7 @@ trait ResultTrait
             ->first();
     }
 
-    protected function getAssessmentResults($user, $params, string $resultType, bool $applyClass = true)
+    protected function getAssessmentResultModels($user, $params, string $resultType, bool $applyClass = true): Collection
     {
         $query = Result::with(['student', 'studentScores'])
             ->where([
@@ -82,7 +82,14 @@ trait ResultTrait
             $query->whereClass('class_name', $params['class']);
         }
 
-        return MidTermResultResource::collection($query->get());
+        return $query->get();
+    }
+
+    protected function getAssessmentResults($user, $params, string $resultType, bool $applyClass = true)
+    {
+        return MidTermResultResource::collection(
+            $this->getAssessmentResultModels($user, $params, $resultType, $applyClass)
+        );
     }
 
     protected function getResultsForStudent($request)

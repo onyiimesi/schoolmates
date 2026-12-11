@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enum\StudentStatus;
 use App\Http\Resources\StudentResource;
 use App\Models\AcademicSessions;
-use App\Models\Student;
 use App\Services\Accounting\AccountingContextService;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
@@ -32,11 +30,17 @@ class StudentBySessionTermClassController extends Controller
             return $this->error(null, 'Academic session does not match', 400);
         }
 
-        $search = Student::where('sch_id', $user->sch_id)
-            ->where('campus', $campus)
-            ->whereClass('present_class', $requestedClass)
-            ->where('status', StudentStatus::ACTIVE)
-            ->get();
+        $scopedUser = clone $user;
+        $scopedUser->campus = $campus;
+
+        // A class roster is session-based. Past sessions are built from the
+        // result rows recorded for that class and session so promoted students
+        // keep their historical class instead of the live present_class list.
+        $search = studentsForClassSession(
+            $scopedUser,
+            $requestedClass,
+            $requestedSession,
+        );
 
         $data = StudentResource::collection($search);
 

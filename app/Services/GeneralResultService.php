@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enum\PeriodicName;
+use App\Http\Resources\MidTermResultResource;
 use App\Http\Resources\ResultResource;
 use App\Models\Result;
 use App\Traits\HttpResponses;
@@ -25,25 +26,41 @@ class GeneralResultService
         }
 
         $assessmentType = (int) $scoreSetting->scoreOption->assessment_type;
-
-        $data = [
-            'students' => $this->getStudentsByClass(
-                $user,
-                $params['class'],
-                $params['session'] ?? null,
-                $params['term'] ?? null,
-            ),
-            'subjects' => $this->getSubjects($user, $params),
-        ];
-
         $assessmentTypes = $this->getAssessmentTypes($assessmentType);
 
+        $assessmentResults = [];
+
         foreach ($assessmentTypes as $resultType) {
-            $data[$resultType] = $this->getAssessmentResultsForRequest(
+            $assessmentResults[$resultType] = $this->getAssessmentModelsForRequest(
                 $user,
                 $params,
                 $resultType,
             );
+        }
+
+        // The frontend sends the student's current class, so a historical
+        // result can belong to a different class. Use the class recorded on
+        // the result rows for the cohort and subject list instead.
+        $resultClass = $this->resolveResultClass(
+            $params['class'],
+            $assessmentResults,
+        );
+
+        $data = [
+            'students' => $this->getStudentsByClass(
+                $user,
+                $resultClass,
+                $params['session'] ?? null,
+                $params['term'] ?? null,
+            ),
+            'subjects' => $this->getSubjects(
+                $user,
+                array_merge($params, ['class' => $resultClass]),
+            ),
+        ];
+
+        foreach ($assessmentResults as $resultType => $results) {
+            $data[$resultType] = MidTermResultResource::collection($results);
         }
 
         if ($notice = $this->resultClassNotice($user, $params, $assessmentTypes)) {
@@ -100,27 +117,44 @@ class GeneralResultService
             $endTermResults = $endTermQuery->get();
         }
 
+        $assessmentTypes = $this->getAssessmentTypes($assessmentType);
+
+        $assessmentResults = [];
+
+        foreach ($assessmentTypes as $resultType) {
+            $assessmentResults[$resultType] = $this->getAssessmentModelsForRequest(
+                $user,
+                $params,
+                $resultType,
+            );
+        }
+
+        // The frontend sends the student's current class, so a historical
+        // result can belong to a different class. Use the class recorded on
+        // the result rows for the cohort and subject list instead.
+        $resultClass = $this->resolveResultClass(
+            $params['class'],
+            array_merge(['endterm' => $endTermResults], $assessmentResults),
+        );
+
         $data = [
             'students' => $this->getStudentsByClass(
                 $user,
-                $params['class'],
+                $resultClass,
                 $params['session'] ?? null,
                 $params['term'] ?? null,
             ),
-            'subjects' => $this->getSubjects($user, $params),
+            'subjects' => $this->getSubjects(
+                $user,
+                array_merge($params, ['class' => $resultClass]),
+            ),
             'grading' => $this->getGrading($user),
             'extra_curricular' => $this->getExtraCurricular($user),
             'results' => ResultResource::collection($endTermResults),
         ];
 
-        $assessmentTypes = $this->getAssessmentTypes($assessmentType);
-
-        foreach ($assessmentTypes as $resultType) {
-            $data[$resultType] = $this->getAssessmentResultsForRequest(
-                $user,
-                $params,
-                $resultType,
-            );
+        foreach ($assessmentResults as $resultType => $results) {
+            $data[$resultType] = MidTermResultResource::collection($results);
         }
 
         if ($notice = $this->resultClassNotice(
@@ -136,18 +170,36 @@ class GeneralResultService
     }
 
     /**
-     * Return the result for the requested class when it exists, otherwise fall
-     * back to the class the result was actually recorded under.
+     * Return the result models for the requested class when they exist,
+     * otherwise fall back to the class the result was actually recorded under.
      */
-    private function getAssessmentResultsForRequest($user, array $params, string $resultType)
+    private function getAssessmentModelsForRequest($user, array $params, string $resultType)
     {
-        $matching = $this->getAssessmentResults($user, $params, $resultType, true);
+        $matching = $this->getAssessmentResultModels($user, $params, $resultType, true);
 
         if ($matching->isNotEmpty()) {
             return $matching;
         }
 
-        return $this->getAssessmentResults($user, $params, $resultType, false);
+        return $this->getAssessmentResultModels($user, $params, $resultType, false);
+    }
+
+    /**
+     * Resolve the class that the returned result rows were recorded under.
+     * The first non-empty group wins, so the primary result type (end-term or
+     * the first assessment) decides the class shown to the user.
+     */
+    private function resolveResultClass(string $requestedClass, array $resultGroups): string
+    {
+        foreach ($resultGroups as $results) {
+            $result = $results->first();
+
+            if ($result && ! empty($result->class_name)) {
+                return normalizeClassName($result->class_name);
+            }
+        }
+
+        return normalizeClassName($requestedClass);
     }
 
     /**
