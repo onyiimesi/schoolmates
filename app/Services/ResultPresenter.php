@@ -54,10 +54,16 @@ class ResultPresenter
 
     public function getClassStats(Result $result): array
     {
-        // Class statistics combine each learner's scores for the term, but the
-        // cohort must match the active class roster. Result rows belonging to
-        // learners no longer on the roster would otherwise inflate both the
-        // learner count and the class total.
+        // Class statistics combine each learner's scores for the term. For the
+        // live session only active learners count; historical results keep
+        // every learner who has a result, including disabled/graduated ones.
+        $currentSession = currentAcademicSession((object) [
+            'sch_id' => $result->sch_id,
+            'campus' => $result->campus,
+        ]);
+        $isCurrentSession = $currentSession === null
+            || sameAcademicSession($currentSession, $result->session);
+
         $classResults = Result::with([
             'studentScores' => function ($query) {
                 $query->where('score', '>', 0);
@@ -68,13 +74,16 @@ class ResultPresenter
             ->whereClass('class_name', $result->class_name)
             ->where('term', $result->term)
             ->where('session', $result->session)
-            ->whereIn(
-                'student_id',
-                Student::query()
-                    ->where('sch_id', $result->sch_id)
-                    ->where('campus', $result->campus)
-                    ->where('status', StudentStatus::ACTIVE)
-                    ->select('id'),
+            ->when(
+                $isCurrentSession,
+                fn ($query) => $query->whereIn(
+                    'student_id',
+                    Student::query()
+                        ->where('sch_id', $result->sch_id)
+                        ->where('campus', $result->campus)
+                        ->where('status', StudentStatus::ACTIVE)
+                        ->select('id'),
+                ),
             )
             ->get();
 

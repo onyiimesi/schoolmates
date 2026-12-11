@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\GenerateAdmissionNumber;
+use App\Enum\PeriodicName;
 use App\Enum\StudentStatus;
 use App\Http\Requests\StudentRequest;
 use App\Http\Resources\StudentResource;
@@ -36,6 +37,8 @@ class StudentController extends Controller
         $user = userAuth();
         $search = $request->query('search');
         $class = $request->query('class');
+        $session = $request->query('session');
+        $term = $request->query('term');
         $status = $request->query('status');
         $accounting = resolve(AccountingContextService::class);
         $campus = $accounting->isAccountingUser($user)
@@ -44,7 +47,28 @@ class StudentController extends Controller
 
         $students = Student::where('sch_id', $user->sch_id)
             ->when($campus !== null, fn ($query) => $query->where('campus', $campus))
-            ->when($class, fn ($query) => $query->whereClass('present_class', $class))
+            // Without a session this is the live directory. With a session it
+            // resolves the class cohort from that session's result rows, so
+            // previous-session result pages can list promoted students.
+            ->when(
+                $class && $session,
+                fn ($query) => $query->whereIn(
+                    'id',
+                    Result::query()
+                        ->select('student_id')
+                        ->where('sch_id', $user->sch_id)
+                        ->when($campus !== null, fn ($resultQuery) => $resultQuery->where('campus', $campus))
+                        ->whereClass('class_name', $class)
+                        ->where('session', $session)
+                        ->when($term, fn ($resultQuery) => $resultQuery->where('term', $term))
+                        ->whereIn('period', [
+                            PeriodicName::FIRSTHALF,
+                            PeriodicName::SECONDHALF,
+                        ])
+                        ->distinct(),
+                ),
+            )
+            ->when($class && ! $session, fn ($query) => $query->whereClass('present_class', $class))
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when(
                 $search,
