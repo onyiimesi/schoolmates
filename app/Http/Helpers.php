@@ -312,10 +312,20 @@ if (! function_exists('studentsWithResultsForClassSession')) {
             return collect();
         }
 
+        $currentSession = currentAcademicSession($user);
+        $isCurrentSession = $currentSession === null
+            || sameAcademicSession($currentSession, $session);
+
+        // Historical result pages must keep every learner who has a result,
+        // including disabled/graduated learners. Only the live session roster
+        // should be limited to active students.
         $students = Student::where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->whereIn('id', $studentIds)
-            ->where('status', StudentStatus::ACTIVE)
+            ->when(
+                $isCurrentSession,
+                fn ($query) => $query->where('status', StudentStatus::ACTIVE),
+            )
             ->get();
 
         // These students are being returned for the requested class, so show
@@ -388,7 +398,10 @@ if (! function_exists('studentsForClassSession')) {
             Student::where('sch_id', $user->sch_id)
                 ->where('campus', $user->campus)
                 ->whereIn('id', $resultStudentIds)
-                ->where('status', StudentStatus::ACTIVE)
+                ->when(
+                    $isCurrentSession,
+                    fn ($query) => $query->where('status', StudentStatus::ACTIVE),
+                )
                 ->get()
         );
     }
