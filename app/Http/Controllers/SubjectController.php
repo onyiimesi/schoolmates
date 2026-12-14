@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SubjectRequest;
 use App\Http\Resources\SubjectResource;
+use App\Models\AcademicPeriod;
 use App\Models\StudentScore;
 use App\Models\Subject;
 use App\Models\SubjectClass;
@@ -111,16 +112,21 @@ class SubjectController extends Controller
         $user = Auth::user();
 
         return DB::transaction(function () use ($user, $subject) {
-            SubjectClass::where('sch_id', $user->sch_id)
+            // Remove the subject from the current session's class assignments
+            // only. Historical subject assignments and recorded student scores
+            // must be kept so previous-session results stay intact.
+            $currentSession = AcademicPeriod::where('sch_id', $user->sch_id)
                 ->where('campus', $user->campus)
-                ->where('subject', $subject->subject)
-                ->delete();
+                ->where('is_current_period', true)
+                ->value('session');
 
-            StudentScore::where('subject', $subject->subject)
-                ->whereHas('result', function ($query) use ($user) {
-                    $query->where('sch_id', $user->sch_id)
-                        ->where('campus', $user->campus);
-                })->delete();
+            if ($currentSession !== null) {
+                SubjectClass::where('sch_id', $user->sch_id)
+                    ->where('campus', $user->campus)
+                    ->where('session', $currentSession)
+                    ->where('subject', $subject->subject)
+                    ->delete();
+            }
 
             $subject->delete();
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicPeriod;
 use App\Models\ClassModel;
+use App\Models\StudentScore;
 use App\Models\SubjectClass;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class AssignSubjectsController extends Controller
         $request->validate([
             'class_id' => ['required', 'integer', 'exists:class_models,id'],
             'subjects' => ['required', 'array'],
+            'force' => ['sometimes', 'boolean'],
         ]);
 
         $user = Auth::user();
@@ -38,12 +40,21 @@ class AssignSubjectsController extends Controller
             return $this->error(null, 'Class does not exist', 400);
         }
 
-        DB::transaction(function () use ($user, $request, $period, $class) {
+        $preservedSubjects = DB::transaction(function () use ($user, $request, $period, $class) {
             // Fetch existing subjects for this session ONLY (no term)
             $existingSubjects = $this->getExistingSubjects($user, $period, $request->class_id);
 
             // Determine which subjects need to be removed
             $subjectsToDelete = $this->getSubjectsToDelete($existingSubjects, $request->subjects);
+            $preserved = collect();
+
+            if ($subjectsToDelete->isNotEmpty() && ! $request->boolean('force')) {
+                // Never silently drop a subject that already has recorded
+                // scores for this class and session.
+                $scoredSubjects = $this->getSubjectsWithScores($user, $period, $class, $subjectsToDelete);
+                $preserved = $subjectsToDelete->intersect($scoredSubjects)->values();
+                $subjectsToDelete = $subjectsToDelete->diff($scoredSubjects)->values();
+            }
 
             // Delete subjects that were removed from the payload
             if ($subjectsToDelete->isNotEmpty()) {
@@ -52,9 +63,33 @@ class AssignSubjectsController extends Controller
 
             // Assign/update subjects for this session
             $this->assignSubjects($user, $period, $request->class_id, $request->subjects, $class);
+
+            return $preserved;
         });
 
+        if ($preservedSubjects->isNotEmpty()) {
+            return $this->success(
+                ['preserved_subjects' => $preservedSubjects->all()],
+                'Subjects assigned successfully. Subjects with recorded scores were kept.'
+            );
+        }
+
         return $this->success(null, 'Subjects assigned successfully');
+    }
+
+    protected function getSubjectsWithScores($user, $period, ClassModel $class, $subjects)
+    {
+        return StudentScore::query()
+            ->whereIn('subject', $subjects->all())
+            ->whereHas('result', function ($query) use ($user, $period, $class) {
+                $query->where('sch_id', $user->sch_id)
+                    ->where('campus', $user->campus)
+                    ->where('session', $period->session)
+                    ->whereClass('class_name', $class->class_name);
+            })
+            ->distinct()
+            ->pluck('subject')
+            ->values();
     }
 
     protected function getExistingSubjects($user, $period, $classId)

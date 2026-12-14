@@ -11,6 +11,9 @@ use App\Models\ExtraCurricular;
 use App\Models\GradingSystem;
 use App\Models\Result;
 use App\Models\SchoolScoreSetting;
+use App\Models\StudentScore;
+use App\Models\Subject;
+use App\Models\SubjectClass;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -29,7 +32,7 @@ trait ResultTrait
 
     public function getSubjects($user, $request)
     {
-        $data = ClassModel::with([
+        $classes = ClassModel::with([
             'subjects' => function ($query) use ($request) {
                 $query->where('session', $request['session']);
             },
@@ -39,7 +42,77 @@ trait ResultTrait
             ->whereClass('class_name', $request['class'])
             ->get();
 
-        return SubjectClassResource::collection($data);
+        $subjectsByKey = [];
+
+        foreach ($classes->flatMap->subjects as $subjectClass) {
+            $key = strtoupper(trim((string) $subjectClass->subject));
+
+            if ($key !== '' && ! isset($subjectsByKey[$key])) {
+                $subjectsByKey[$key] = $subjectClass;
+            }
+        }
+
+        // Historical result subjects can drift from the current class subject
+        // list when a class is recreated or a subject assignment is removed.
+        // Include every subject that has recorded scores for this class,
+        // session and term so previous results keep rendering all subjects.
+        $recordedSubjects = $this->getRecordedResultSubjects($user, $request);
+
+        if ($recordedSubjects->isNotEmpty()) {
+            $subjectIds = Subject::where('sch_id', $user->sch_id)
+                ->where('campus', $user->campus)
+                ->get()
+                ->keyBy(fn (Subject $subject) => strtoupper(trim((string) $subject->subject)));
+
+            foreach ($recordedSubjects as $subjectName) {
+                $key = strtoupper(trim($subjectName));
+
+                if ($key === '' || isset($subjectsByKey[$key])) {
+                    continue;
+                }
+
+                $subjectClass = new SubjectClass([
+                    'sch_id' => $user->sch_id,
+                    'campus' => $user->campus,
+                    'session' => $request['session'] ?? null,
+                    'class_name' => $request['class'],
+                    'subject' => $subjectName,
+                ]);
+                $subjectClass->id = $subjectIds->get($key)?->id;
+
+                $subjectsByKey[$key] = $subjectClass;
+            }
+        }
+
+        $class = $classes->first() ?? new ClassModel([
+            'sch_id' => $user->sch_id,
+            'campus' => $user->campus,
+            'class_name' => normalizeClassName($request['class']),
+        ]);
+        $class->setRelation('subjects', collect(array_values($subjectsByKey)));
+
+        return SubjectClassResource::collection(collect([$class]));
+    }
+
+    protected function getRecordedResultSubjects($user, array $request)
+    {
+        return StudentScore::query()
+            ->whereHas('result', function ($query) use ($user, $request) {
+                $query->where('sch_id', $user->sch_id)
+                    ->where('campus', $user->campus)
+                    ->whereClass('class_name', $request['class'])
+                    ->where('session', $request['session']);
+
+                if (! empty($request['term'])) {
+                    $query->where('term', $request['term']);
+                }
+            })
+            ->distinct()
+            ->pluck('subject')
+            ->map(fn ($subject) => trim((string) $subject))
+            ->filter()
+            ->unique(fn ($subject) => strtoupper($subject))
+            ->values();
     }
 
     public function getGrading($user)
