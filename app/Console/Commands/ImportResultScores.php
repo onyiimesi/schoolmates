@@ -39,7 +39,6 @@ class ImportResultScores extends Command
      * @var list<string>
      */
     private const array HEADERS = [
-        'result_id',
         'admission_number',
         'student_fullname',
         'class_name',
@@ -185,7 +184,6 @@ class ImportResultScores extends Command
                 }
 
                 fputcsv($handle, [
-                    $result->id,
                     $result->admission_number,
                     $result->student_fullname,
                     $result->class_name,
