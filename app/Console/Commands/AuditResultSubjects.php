@@ -199,8 +199,7 @@ class AuditResultSubjects extends Command
     {
         $deletedClasses = Audit::query()
             ->where('event', 'deleted')
-            ->where('auditable_type', ClassModel::class)
-            ->orderByDesc('created_at')
+            ->where('auditable_type', ClassModel::class)->latest()
             ->limit(2000)
             ->get()
             ->filter(fn (Audit $audit) => ($audit->old_values['sch_id'] ?? null) === $schId
@@ -223,8 +222,7 @@ class AuditResultSubjects extends Command
 
         $deletedSubjects = Audit::query()
             ->where('event', 'deleted')
-            ->where('auditable_type', Subject::class)
-            ->orderByDesc('created_at')
+            ->where('auditable_type', Subject::class)->latest()
             ->limit(2000)
             ->get()
             ->filter(fn (Audit $audit) => ($audit->old_values['sch_id'] ?? null) === $schId
