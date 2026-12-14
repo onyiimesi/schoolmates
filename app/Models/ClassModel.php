@@ -42,7 +42,7 @@ class ClassModel extends Model implements Auditable
         );
     }
 
-    public function subjects()
+    public function subjects(): HasMany
     {
         return $this->hasMany(SubjectClass::class, 'class_id');
     }

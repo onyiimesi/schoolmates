@@ -197,7 +197,22 @@ class ClassController extends Controller
      */
     public function destroy(ClassModel $class)
     {
-        SubjectClass::where('class_id', $class->id)->delete();
+        $user = Auth::user();
+
+        // Only clear subject assignments for the class's current session.
+        // Historical session assignments must survive so previous results keep
+        // their subject list after a class is deleted or recreated.
+        $currentSession = AcademicPeriod::where('sch_id', $user->sch_id)
+            ->where('campus', $class->campus)
+            ->where('is_current_period', true)
+            ->value('session');
+
+        if ($currentSession !== null) {
+            SubjectClass::where('class_id', $class->id)
+                ->where('session', $currentSession)
+                ->delete();
+        }
+
         $class->delete();
 
         return response(null, 204);
