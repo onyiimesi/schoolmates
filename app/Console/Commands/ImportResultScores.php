@@ -262,6 +262,7 @@ class ImportResultScores extends Command
         $inserts = [];
         $updates = [];
         $unchanged = 0;
+        $blankSkipped = 0;
         $seen = [];
         $errors = [];
         $processed = 0;
@@ -308,7 +309,13 @@ class ImportResultScores extends Command
                 continue;
             }
 
-            if ($scoreValue === '' || ! is_numeric($scoreValue)) {
+            if ($scoreValue === '') {
+                $blankSkipped++;
+
+                continue;
+            }
+
+            if (! is_numeric($scoreValue)) {
                 $errors[] = "Row {$rowNumber}: score must be numeric.";
 
                 continue;
@@ -465,6 +472,7 @@ class ImportResultScores extends Command
         $this->line('New score rows to insert: '.count($inserts));
         $this->line('Existing score rows to update: '.count($updates));
         $this->line('Unchanged rows skipped: '.$unchanged);
+        $this->line('Blank score rows skipped: '.$blankSkipped);
 
         if (! $this->option('commit')) {
             $this->warn('Dry run only. Re-run with --commit to apply these changes.');
