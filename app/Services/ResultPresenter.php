@@ -32,9 +32,8 @@ class ResultPresenter
             ->whereClass('class_name', $result->class_name)
             ->get();
 
-        $subjectScores =
-            $result->studentScores?->filter(fn ($s) => $s->score > 0) ??
-            collect();
+        $subjectScores = $result->studentScores->filter(fn ($s) => $s->score > 0);
+
         $scores = $studentResults->flatMap->studentScores;
         $totalScore = $scores->sum('score');
         $totalSubjects = $subjectScores->unique('subject')->count();
@@ -91,7 +90,7 @@ class ResultPresenter
             ->groupBy(fn ($r) => (string) $r->student_id)
             ->map(function ($results, $studentId) {
                 $allScores = $results->flatMap(
-                    fn ($r) => $r->studentScores?->pluck('score') ?? collect(),
+                    fn ($r) => $r->studentScores->pluck('score'),
                 );
                 $totalSubjects = $allScores->count();
 
@@ -208,7 +207,7 @@ class ResultPresenter
 
     public function getSubjectPositions(Result $result): array
     {
-        $studentScores = $result->studentScores ?? collect();
+        $studentScores = $result->studentScores;
         $positions = [];
 
         foreach ($studentScores as $score) {
