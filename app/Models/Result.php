@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enum\ResultStatus;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use OwenIt\Auditing\Contracts\Auditable;
 
 /**
@@ -44,7 +46,7 @@ use OwenIt\Auditing\Contracts\Auditable;
  * @property string $status
  * @property string $result_type
  * @property string|null $performance_remark
- * @property-read  StudentScore $studentScores
+ * @property-read  Collection<int, StudentScore> $studentScores
  * @property-read  Student $student
  * @property-read  Staff $results
  */
@@ -136,7 +138,7 @@ class Result extends Model implements Auditable
         return $this->belongsTo(Staff::class);
     }
 
-    public function studentScores()
+    public function studentScores(): HasMany
     {
         return $this->hasMany(StudentScore::class, 'result_id');
     }
