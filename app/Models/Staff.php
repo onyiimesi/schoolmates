@@ -75,6 +75,15 @@ class Staff extends Authenticatable implements Auditable
             Cache::forget("school_population_{$staff->sch_id}");
         });
 
+        static::deleting(function (Staff $staff) {
+            // Remove subject assignments so deleted staff don't leave orphaned
+            // records that block reassigning those class subjects.
+            $staff->subjectTeachers()->each(function (SubjectTeacher $subjectTeacher) {
+                $subjectTeacher->subjects()->delete();
+                $subjectTeacher->delete();
+            });
+        });
+
         static::deleted(function ($staff) {
             Cache::forget("school_population_{$staff->sch_id}");
         });
