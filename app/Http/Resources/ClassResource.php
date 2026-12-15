@@ -68,6 +68,7 @@ class ClassResource extends JsonResource
     private function resolveAllSubjects(): array
     {
         return $this->subjectTeachers
+            ->filter(fn ($st) => $st->staff !== null)
             ->flatMap(fn ($st) => $this->resolveSubjects($st))
             ->uniqueStrict('name')
             ->values()

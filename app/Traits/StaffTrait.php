@@ -178,7 +178,9 @@ trait StaffTrait
                 ->where('class_id', $classId)
                 ->where('term', $academicPeriod->term)
                 ->where('session', $academicPeriod->session)
-                ->whereIn('subject_name', $subjectNames);
+                ->whereIn('subject_name', $subjectNames)
+                ->whereHas('subjectTeacher', fn ($subjectTeacherQuery) => $subjectTeacherQuery
+                    ->whereHas('staff'));
 
             // On update: ignore the current staff's own existing assignments
             if ($excludeStaffId) {
