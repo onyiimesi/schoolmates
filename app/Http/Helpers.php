@@ -295,7 +295,7 @@ if (! function_exists('studentsWithResultsForClassSession')) {
         }
 
         $query = Result::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
+            ->whereClass('campus', $user->campus)
             ->whereClass('class_name', $class)
             ->where('session', $session)
             ->whereIn('period', [
@@ -312,7 +312,7 @@ if (! function_exists('studentsWithResultsForClassSession')) {
         // Preschool classes keep their results in a separate table, so include
         // those result-bearing learners in the same cohort.
         $preschoolStudentIds = PreSchoolResult::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
+            ->whereClass('campus', $user->campus)
             ->whereClass('class_name', $class)
             ->where('session', $session)
             ->whereIn('period', [
@@ -340,7 +340,7 @@ if (! function_exists('studentsWithResultsForClassSession')) {
         // including disabled/graduated learners. Only the live session roster
         // should be limited to active students.
         $students = Student::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
+            ->whereClass('campus', $user->campus)
             ->whereIn('id', $studentIds)
             ->when(
                 $isCurrentSession,
@@ -388,7 +388,7 @@ if (! function_exists('studentsForClassSession')) {
 
         if ($isCurrentSession) {
             $students = Student::where('sch_id', $user->sch_id)
-                ->where('campus', $user->campus)
+                ->whereClass('campus', $user->campus)
                 ->whereClass('present_class', $class)
                 ->where('status', StudentStatus::ACTIVE)
                 ->get();
@@ -399,7 +399,7 @@ if (! function_exists('studentsForClassSession')) {
         }
 
         $resultStudentIds = Result::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
+            ->whereClass('campus', $user->campus)
             ->whereClass('class_name', $class)
             ->where('session', $requestedSession)
             ->whereIn('period', [
@@ -412,7 +412,7 @@ if (! function_exists('studentsForClassSession')) {
 
         // Preschool results live in their own table.
         $preschoolStudentIds = PreSchoolResult::where('sch_id', $user->sch_id)
-            ->where('campus', $user->campus)
+            ->whereClass('campus', $user->campus)
             ->whereClass('class_name', $class)
             ->where('session', $requestedSession)
             ->whereIn('period', [
@@ -434,7 +434,7 @@ if (! function_exists('studentsForClassSession')) {
 
         return $students->concat(
             Student::where('sch_id', $user->sch_id)
-                ->where('campus', $user->campus)
+                ->whereClass('campus', $user->campus)
                 ->whereIn('id', $resultStudentIds)
                 ->when(
                     $isCurrentSession,

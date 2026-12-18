@@ -62,9 +62,21 @@ class StudentController extends Controller
             : null;
 
         $students = Student::where('sch_id', $user->sch_id)
-            ->when($campus !== null, fn ($query) => $query->where('campus', $campus))
+            ->when($campus !== null, fn ($query) => $query->whereClass('campus', $campus))
             ->when($historicalStudentIds !== null, fn ($query) => $query->whereIn('id', $historicalStudentIds))
-            ->when($class && (! $session || $isCurrentSession), fn ($query) => $query->whereClass('present_class', $class))
+            ->when(
+                $class && (! $session || $isCurrentSession),
+                fn ($query) => $query->where(function ($classQuery) use ($class) {
+                    $classQuery->whereClass('present_class', $class)
+                        ->orWhere(function ($fallbackQuery) use ($class) {
+                            $fallbackQuery
+                                ->where(fn ($emptyClassQuery) => $emptyClassQuery
+                                    ->whereNull('present_class')
+                                    ->orWhereRaw("TRIM(COALESCE(present_class, '')) = ''"))
+                                ->whereClass('class', $class);
+                        });
+                }),
+            )
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when(
                 $search,
@@ -296,7 +308,10 @@ class StudentController extends Controller
             ? $accounting->assignedCampus($user)
             : ((int) $user->designation_id === AccountingContextService::SUPER_ADMIN_DESIGNATION_ID ? null : $user->campus);
 
-        if ($assignedCampus !== null && $student->campus !== $assignedCampus) {
+        if (
+            $assignedCampus !== null
+            && classNameLookupKey($student->campus) !== classNameLookupKey($assignedCampus)
+        ) {
             abort(403, 'You can only access students in your assigned campus.');
         }
     }
