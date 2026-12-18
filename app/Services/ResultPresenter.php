@@ -12,6 +12,7 @@ use App\Models\Schools;
 use App\Models\Staff;
 use App\Models\Student;
 use App\Models\StudentScore;
+use Illuminate\Support\Collection;
 
 class ResultPresenter
 {
@@ -32,11 +33,9 @@ class ResultPresenter
             ->whereClass('class_name', $result->class_name)
             ->get();
 
-        $subjectScores = $result->studentScores->filter(fn ($s) => $s->score > 0);
-
-        $scores = $studentResults->flatMap->studentScores;
-        $totalScore = $scores->sum('score');
-        $totalSubjects = $subjectScores->unique('subject')->count();
+        $summary = $this->summarizeStudentScores($studentResults);
+        $totalScore = $summary['total_score'];
+        $totalSubjects = $summary['total_subjects'];
         $expectedScore = $totalSubjects * 100;
         $gpa =
             $expectedScore > 0
@@ -86,21 +85,22 @@ class ResultPresenter
             )
             ->get();
 
-        $studentAverages = $classResults
+        $studentSummaries = $classResults
             ->groupBy(fn ($r) => (string) $r->student_id)
             ->map(function ($results, $studentId) {
-                $allScores = $results->flatMap(
-                    fn ($r) => $r->studentScores->pluck('score'),
-                );
-                $totalSubjects = $allScores->count();
+                $summary = $this->summarizeStudentScores($results);
+                $totalSubjects = $summary['total_subjects'];
 
                 return [
                     'student_id' => (string) $studentId,
+                    'total_score' => $summary['total_score'],
                     'average' => $totalSubjects > 0
-                        ? $allScores->sum() / $totalSubjects
+                        ? $summary['total_score'] / $totalSubjects
                         : 0,
                 ];
-            })
+            });
+
+        $studentAverages = $studentSummaries
             ->sortByDesc('average')
             ->values();
 
@@ -111,9 +111,8 @@ class ResultPresenter
 
         $totalStudentAverages = $studentAverages->sum('average');
 
-        $scores = $classResults->flatMap->studentScores;
-        $classTotalScore = $scores->sum('score');
-        $classCount = $studentAverages->count();
+        $classTotalScore = $studentSummaries->sum('total_score');
+        $classCount = $studentSummaries->count();
 
         if (
             in_array(
@@ -121,11 +120,9 @@ class ResultPresenter
                 [PeriodicName::FIRSTTERM, PeriodicName::SECONDTERM, PeriodicName::THIRDTERM]
             )
         ) {
-            $subjectCount = $result->studentScores
-                ->where('score', '>', 0)
-                ->pluck('subject')
-                ->unique()
-                ->count();
+            $subjectCount = $this->summarizeStudentScores(
+                collect([$result]),
+            )['total_subjects'];
 
             $classAverage =
                 $classCount > 0 && $subjectCount > 0
@@ -187,7 +184,8 @@ class ResultPresenter
 
     public function getSubjectAverages(Result $result): array
     {
-        return StudentScore::query()
+        $scores = StudentScore::query()
+            ->with('result')
             ->whereHas(
                 'result',
                 fn ($q) => $q->where([
@@ -198,11 +196,42 @@ class ResultPresenter
                 ])->whereClass('class_name', $result->class_name),
             )
             ->whereNotNull('score')
-            ->selectRaw('subject, ROUND(AVG(score), 2) as avg_score')
-            ->groupBy('subject')
-            ->pluck('avg_score', 'subject')
-            ->map(fn ($v) => (float) $v)
-            ->toArray();
+            ->orderBy('id')
+            ->get();
+
+        $uniqueScores = [];
+        $subjectNames = [];
+
+        foreach ($scores as $score) {
+            $scoreResult = $score->result;
+
+            if (! $scoreResult) {
+                continue;
+            }
+
+            $subjectKey = $this->subjectKey($score->subject);
+            $key = $this->assessmentKey($scoreResult)
+                .'|'.$subjectKey
+                .'|'.(string) $scoreResult->student_id;
+
+            $uniqueScores[$key] = [
+                'subject_key' => $subjectKey,
+                'score' => (float) $score->score,
+            ];
+            $subjectNames[$subjectKey] ??= $score->subject;
+        }
+
+        $averages = collect($uniqueScores)
+            ->groupBy(fn ($entry) => $entry['subject_key'])
+            ->map(fn ($entries) => round((float) $entries->avg('score'), 2));
+
+        $subjectAverages = [];
+
+        foreach ($subjectNames as $subjectKey => $subjectName) {
+            $subjectAverages[$subjectName] = (float) $averages->get($subjectKey, 0);
+        }
+
+        return $subjectAverages;
     }
 
     public function getSubjectPositions(Result $result): array
@@ -226,15 +255,31 @@ class ResultPresenter
                 })
                 ->get();
 
-            // Group by student, sum their scores across all periods, sort descending
+            // Group by student, sum their scores across all periods, sort descending.
+            // Duplicate result rows for the same assessment are counted once.
             $studentTotals = $allScores
                 ->groupBy(fn ($entry) => $entry->result?->student_id)
-                ->map(
-                    fn ($entries, $studentId) => [
+                ->map(function ($entries, $studentId) {
+                    $scores = [];
+
+                    foreach ($entries->sortBy(fn (StudentScore $entry) => (int) $entry->id) as $entry) {
+                        $entryResult = $entry->result;
+
+                        if (! $entryResult || (float) $entry->score <= 0) {
+                            continue;
+                        }
+
+                        $key = $this->assessmentKey($entryResult)
+                            .'|'.$this->subjectKey($entry->subject);
+
+                        $scores[$key] = $entry->score;
+                    }
+
+                    return [
                         'student_id' => $studentId,
-                        'total' => (float) $entries->sum('score'),
-                    ],
-                )
+                        'total' => (float) array_sum($scores),
+                    ];
+                })
                 ->sortByDesc('total')
                 ->values();
 
@@ -264,5 +309,55 @@ class ResultPresenter
         }
 
         return $positions;
+    }
+
+    /**
+     * Sum a learner's scores for the term while counting each subject once per
+     * assessment. Duplicate result rows (or duplicate score rows) for the same
+     * assessment must not be added twice, otherwise totals can exceed the
+     * obtainable score.
+     *
+     * @param  Collection<int, Result>  $results
+     * @return array{total_score: int|float, total_subjects: int}
+     */
+    private function summarizeStudentScores($results): array
+    {
+        $scores = [];
+        $subjects = [];
+
+        foreach ($results->sortBy(fn (Result $result) => (int) $result->id) as $result) {
+            $assessment = $this->assessmentKey($result);
+
+            foreach ($result->studentScores->sortBy(fn (StudentScore $score) => (int) $score->id) as $score) {
+                if ((float) $score->score <= 0) {
+                    continue;
+                }
+
+                $subjectKey = $this->subjectKey($score->subject);
+
+                if ($subjectKey === '') {
+                    continue;
+                }
+
+                $scores[$assessment.'|'.$subjectKey] = $score->score;
+                $subjects[$subjectKey] = true;
+            }
+        }
+
+        return [
+            'total_score' => array_sum($scores),
+            'total_subjects' => count($subjects),
+        ];
+    }
+
+    private function assessmentKey(Result $result): string
+    {
+        return strtolower(trim((string) $result->period))
+            .'|'.strtolower(trim((string) $result->result_type));
+    }
+
+    private function subjectKey(?string $subject): string
+    {
+        return strtoupper(trim((string) $subject));
     }
 }
