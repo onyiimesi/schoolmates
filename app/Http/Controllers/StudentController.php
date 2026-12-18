@@ -64,7 +64,19 @@ class StudentController extends Controller
         $students = Student::where('sch_id', $user->sch_id)
             ->when($campus !== null, fn ($query) => $query->where('campus', $campus))
             ->when($historicalStudentIds !== null, fn ($query) => $query->whereIn('id', $historicalStudentIds))
-            ->when($class && (! $session || $isCurrentSession), fn ($query) => $query->whereClass('present_class', $class))
+            ->when(
+                $class && (! $session || $isCurrentSession),
+                fn ($query) => $query->where(function ($classQuery) use ($class) {
+                    $classQuery->whereClass('present_class', $class)
+                        ->orWhere(function ($fallbackQuery) use ($class) {
+                            $fallbackQuery
+                                ->where(fn ($emptyClassQuery) => $emptyClassQuery
+                                    ->whereNull('present_class')
+                                    ->orWhereRaw("TRIM(COALESCE(present_class, '')) = ''"))
+                                ->whereClass('class', $class);
+                        });
+                }),
+            )
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when(
                 $search,
