@@ -21,9 +21,15 @@ trait ResultTrait
 {
     public function getStudentsByClass($user, $class, $session = null, $term = null)
     {
-        // With a term, list the same result-bearing cohort as the broadsheet.
-        // Without one, fall back to the session-aware roster.
-        $students = $term !== null
+        $currentSession = currentAcademicSession($user);
+        $isCurrentSession = $session === null
+            || $currentSession === null
+            || sameAcademicSession($currentSession, $session);
+
+        // The current session uses the live class roster so newly added
+        // learners appear before any scores exist. Historical sessions resolve
+        // from their saved result rows, optionally narrowed to a term.
+        $students = $term !== null && $session !== null && ! $isCurrentSession
             ? studentsWithResultsForClassSession($user, $class, $session, $term)
             : studentsForClassSession($user, $class, $session);
 

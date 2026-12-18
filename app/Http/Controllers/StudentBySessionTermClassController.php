@@ -57,18 +57,15 @@ class StudentBySessionTermClassController extends Controller
         $scopedUser = clone $user;
         $scopedUser->campus = $campus;
 
-        // Match the broadsheet: only students who have results for this class
-        // in the current session. This keeps newly promoted students without
-        // results out of the class list.
-        $currentSession = currentAcademicSession($scopedUser);
+        // Use the live roster for the current session so newly added learners
+        // are visible before they have any saved results. Historical sessions
+        // still resolve from saved result rows.
+        $searchStud = studentsForClassSession($scopedUser, $requestedClass);
 
-        $searchStud = $currentSession
-            ? studentsWithResultsForClassSession(
-                $scopedUser,
-                $requestedClass,
-                $currentSession,
-            )
-            : studentsForClassSession($scopedUser, $requestedClass);
+        $displayClass = normalizeClassName($requestedClass);
+        $searchStud->each(function ($student) use ($displayClass) {
+            $student->setAttribute('present_class', $displayClass);
+        });
 
         $data = StudentResource::collection($searchStud);
 
