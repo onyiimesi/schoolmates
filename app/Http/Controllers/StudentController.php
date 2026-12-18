@@ -62,7 +62,7 @@ class StudentController extends Controller
             : null;
 
         $students = Student::where('sch_id', $user->sch_id)
-            ->when($campus !== null, fn ($query) => $query->whereClass('campus', $campus))
+            ->when($campus !== null, fn ($query) => $query->where('campus', $campus))
             ->when($historicalStudentIds !== null, fn ($query) => $query->whereIn('id', $historicalStudentIds))
             ->when(
                 $class && (! $session || $isCurrentSession),
@@ -308,10 +308,7 @@ class StudentController extends Controller
             ? $accounting->assignedCampus($user)
             : ((int) $user->designation_id === AccountingContextService::SUPER_ADMIN_DESIGNATION_ID ? null : $user->campus);
 
-        if (
-            $assignedCampus !== null
-            && classNameLookupKey($student->campus) !== classNameLookupKey($assignedCampus)
-        ) {
+        if ($assignedCampus !== null && $student->campus !== $assignedCampus) {
             abort(403, 'You can only access students in your assigned campus.');
         }
     }
