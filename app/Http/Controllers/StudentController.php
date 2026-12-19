@@ -8,6 +8,8 @@ use App\Http\Requests\StudentRequest;
 use App\Http\Resources\StudentResource;
 use App\Mail\StudentWelcomeMail;
 use App\Models\Campus;
+use App\Models\ClassModel;
+use App\Models\PreSchool;
 use App\Models\Pricing;
 use App\Models\Result;
 use App\Models\SchoolPayment;
@@ -87,7 +89,7 @@ class StudentController extends Controller
                 )
             )
             ->latest()
-            ->paginate(25);
+            ->paginate($request->query('per_page', 25));
 
         $studentCollection = StudentResource::collection($students);
 
@@ -132,6 +134,10 @@ class StudentController extends Controller
         $campus = Campus::where('sch_id', $user->sch_id)
             ->where('name', $request->campus)
             ->firstOrFail();
+
+        if (! $this->classExistsInCampus($school->sch_id, $campus, $request->present_class)) {
+            return $this->error(null, 'The selected present class does not exist in this campus.', 422);
+        }
 
         if ($request->image) {
             $cleanSchId = preg_replace('/[^a-zA-Z0-9]/', '', $user->sch_id);
@@ -233,6 +239,8 @@ class StudentController extends Controller
             ];
         } elseif (! $campus) {
             $error = ['message' => 'Campus not found', 'code' => 404];
+        } elseif (! $this->classExistsInCampus($user->sch_id, $campus, $request->present_class)) {
+            $error = ['message' => 'The selected present class does not exist in this campus.', 'code' => 422];
         }
 
         if (isset($error)) {
@@ -311,6 +319,25 @@ class StudentController extends Controller
         if ($assignedCampus !== null && $student->campus !== $assignedCampus) {
             abort(403, 'You can only access students in your assigned campus.');
         }
+    }
+
+    private function classExistsInCampus(string $schId, Campus $campus, ?string $className): bool
+    {
+        $className = trim((string) $className);
+
+        if ($className === '') {
+            return false;
+        }
+
+        $query = $campus->is_preschool
+            ? PreSchool::where('sch_id', $schId)
+                ->where('campus', $campus->name)
+                ->whereClass('name', $className)
+            : ClassModel::where('sch_id', $schId)
+                ->where('campus', $campus->name)
+                ->whereClass('class_name', $className);
+
+        return $query->exists();
     }
 
     private function handleCount($count, $getplan)
