@@ -131,12 +131,10 @@ class BroadSheetController extends Controller
         }
 
         $data = $entries
-            ->map(function (array $student, $studentId) use ($groupedResults) {
-                return $this->calculateStudentSummary(
-                    $groupedResults->get((string) $studentId, collect()),
-                    $student,
-                );
-            })
+            ->map(fn (array $student, $studentId) => $this->calculateStudentSummary(
+                $groupedResults->get((string) $studentId, collect()),
+                $student,
+            ))
             ->values();
 
         return $this->assignPositions($data)->toArray();
