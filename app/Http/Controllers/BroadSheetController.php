@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enum\PeriodicName;
+use App\Enum\StudentStatus;
 use App\Models\GradingSystem;
 use App\Models\Result;
 use App\Models\Staff;
+use App\Models\Student;
 use App\Traits\HttpResponses;
 use App\Traits\ResultTrait;
 use Illuminate\Http\Request;
@@ -36,21 +38,35 @@ class BroadSheetController extends Controller
 
         $groupedResults = $sheet->groupBy('student_id');
 
-        // Broadsheet membership comes from the result rows recorded for the
-        // requested class, term and session. The live present_class roster is
-        // deliberately not merged in: students promoted into this class have
-        // no results for it yet, while students promoted out of it keep the
-        // results they actually earned here.
+        // The live roster defines membership for the current session so
+        // learners who have moved out of the class do not keep a place on its
+        // broadsheet. Past sessions are built from the result rows recorded
+        // for that class and session.
         $currentSession = currentAcademicSession($user);
         $isCurrentSession = $currentSession === null
             || sameAcademicSession($currentSession, $request->session);
+
+        $students = collect();
+
+        if ($isCurrentSession) {
+            $students = Student::query()
+                ->where('sch_id', $user->sch_id)
+                ->where('campus', $user->campus)
+                ->whereClass('present_class', $request->class_name)
+                ->where('status', StudentStatus::ACTIVE)
+                ->get(['id', 'surname', 'firstname', 'middlename', 'present_class']);
+        }
 
         $signatures = Staff::where('sch_id', $user->sch_id)
             ->where('campus', $user->campus)
             ->whereClass('class_assigned', $request->class_name)
             ->get();
 
-        $data = $this->getBroadsheetData($groupedResults);
+        $data = $this->getBroadsheetData(
+            $students,
+            $groupedResults,
+            ! $isCurrentSession,
+        );
 
         return response()->json(
             [
@@ -71,30 +87,56 @@ class BroadSheetController extends Controller
         );
     }
 
-    private function getBroadsheetData($groupedResults)
-    {
-        // Build the sheet from the students who actually have result rows for
-        // this class, term and session.
-        $entries = $groupedResults->mapWithKeys(function ($studentResults, $studentId) {
-            $result = $studentResults->first();
+    private function getBroadsheetData(
+        $students,
+        $groupedResults,
+        bool $includeResultOnlyStudents = true,
+    ) {
+        // Start with the live class roster for the current session so the
+        // broadsheet matches the class list.
+        $entries = $students->mapWithKeys(function (Student $student) {
+            $presentClass = $student->getAttribute('present_class');
 
             return [
-                (string) $studentId => [
-                    'student_id' => (string) $studentId,
-                    'class_name' => normalizeClassName($result->class_name),
-                    // The student's class today. This differs from class_name
-                    // when the student has since been promoted.
-                    'present_class' => normalizeClassName($result->student?->present_class),
-                    'student_fullname' => $result->student_fullname,
+                (string) $student->id => [
+                    'student_id' => (string) $student->id,
+                    'class_name' => $presentClass,
+                    'present_class' => $presentClass,
+                    'student_fullname' => trim(
+                        "{$student->surname} {$student->firstname} {$student->middlename}"
+                    ),
                 ],
             ];
         });
 
+        // Historical sessions keep learners who only exist in their saved
+        // result rows so promoted students remain on their old broadsheet.
+        if ($includeResultOnlyStudents) {
+            foreach ($groupedResults as $studentId => $studentResults) {
+                $studentId = (string) $studentId;
+
+                if ($entries->has($studentId)) {
+                    continue;
+                }
+
+                $result = $studentResults->first();
+
+                $entries->put($studentId, [
+                    'student_id' => $studentId,
+                    'class_name' => normalizeClassName($result->class_name),
+                    'present_class' => normalizeClassName($result->student?->present_class),
+                    'student_fullname' => $result->student_fullname,
+                ]);
+            }
+        }
+
         $data = $entries
-            ->map(fn (array $student, $studentId) => $this->calculateStudentSummary(
-                $groupedResults->get((string) $studentId, collect()),
-                $student,
-            ))
+            ->map(function (array $student, $studentId) use ($groupedResults) {
+                return $this->calculateStudentSummary(
+                    $groupedResults->get((string) $studentId, collect()),
+                    $student,
+                );
+            })
             ->values();
 
         return $this->assignPositions($data)->toArray();
